@@ -1,3 +1,29 @@
+// Warm the first portfolio covers during the heading transition, rather than
+// waiting for the transformed cards themselves to enter the browser's lazy window.
+const work = document.getElementById('work');
+const workRunway = work?.querySelector('.mobius-heading-runway');
+if (workRunway) {
+  const covers = [...work.querySelectorAll('.mobius-cases .mobius-case-stack img')].slice(0, 3);
+  const warmPortfolioCovers = () => {
+    observer.disconnect();
+    document.removeEventListener('click', onPortfolioLink, true);
+    covers.forEach((image, index) => {
+      if (index < 2) image.fetchPriority = 'high';
+      image.loading = 'eager';
+    });
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) warmPortfolioCovers();
+  }, { rootMargin: '900px 0px 900px 0px' });
+  function onPortfolioLink(event) {
+    if (event.target instanceof Element && event.target.closest('a[href="#work"]')) {
+      warmPortfolioCovers();
+    }
+  }
+  observer.observe(workRunway);
+  document.addEventListener('click', onPortfolioLink, true);
+}
+
 document.querySelectorAll             ('.mobius-heading-runway').forEach(headingRunway => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const stage = headingRunway.querySelector             ('.mobius-heading-stage') ;
@@ -184,6 +210,8 @@ document.querySelectorAll                   ('.mobius-case-link').forEach((butto
     if (!cover.childElementCount) {
       const image = button.querySelector('img') .cloneNode()                    ;
       image.alt = 'Титульный слайд';
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
       if (panel.dataset.coverPoster) image.src = panel.dataset.coverPoster;
       image.loading = 'eager';
       cover.append(image);
