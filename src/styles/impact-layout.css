@@ -1,33 +1,114 @@
-/* Reference layout, 1920 × 2198. Positions in design units. */
-.pp-layout{position:relative;display:flow-root;isolation:isolate;overflow:clip;container-type:inline-size;background:#eaeaea;padding:5.9375vw 0 11.25vw;margin:0;color:#171b24}
-.pp-layout-header{position:relative;width:min(69.270833%,1330px);margin:0 auto 5.208333vw}
-.pp-layout-heading-art{display:block;width:100%;height:auto}
-.pp-layout-heading-copy{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.pp-layout-grid{position:relative;width:min(85.677083%,1645px);aspect-ratio:1645/1354;margin-inline:auto}
-.pp-layout-tile{position:absolute;left:calc(var(--x)*100%/1645);top:calc(var(--y)*100%/1354);width:calc(var(--w)*100%/1645);aspect-ratio:var(--w)/var(--h);border-radius:min(1.5625vw,30px);box-shadow:0 min(.208333vw,4px) min(7.8125vw,150px) #0000001a;overflow:hidden;background:#f5f5f5}
-.pp-layout-tile>img{display:block;width:100%;height:100%;object-fit:fill}
-.pp-layout-character{background:#1153b5}
-.pp-layout-logic{background:#eaeaea}
-.pp-layout-phone{background:#e9e9e9}
-@media(min-width:1920px){.pp-layout{padding-top:114px;padding-bottom:216px}.pp-layout-header{margin-bottom:100px}}
-@media(max-width:650px){
- .pp-layout{padding:70px 0 86px}
- .pp-layout-header{width:calc(100% - 32px);margin:0 auto 34px;text-align:center}
- .pp-layout-heading-art{display:none}
- .pp-layout-heading-copy{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
- .pp-layout-badge{display:inline-block;padding:8px 13px;border-radius:8px;background:#1f52c4;color:white;font-size:14px;font-weight:600;line-height:1.15}
- .pp-layout-heading-copy h2{color:#171b24;margin:14px 0 0;font:inherit;font-weight:600;font-size:clamp(28px,7vw,45px);line-height:1.07;letter-spacing:-.03em;text-wrap:balance}
- .pp-layout-heading-copy p{color:#53565b;max-width:36em;margin:16px auto 0;font-size:15px;line-height:1.37;text-wrap:pretty}
- .pp-layout-grid{width:calc(100% - 24px);aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .pp-layout-tile{position:relative;inset:auto;width:auto;border-radius:14px;box-shadow:0 2px 32px #00000012}
- .pp-layout-data,.pp-layout-system,.pp-layout-character,.pp-layout-clarity{grid-column:1/-1}
+/* Reference grid: 1645 × 1354 design units. */
+.pp-layout {
+  position: relative; display: flow-root; isolation: isolate; overflow: clip;
+  background: #eaeaea; padding: min(5.9375vw, 114px) 0 min(11.25vw, 216px); color: #171b24;
+  font-family: 'TikTok Sans', 'Segoe UI', sans-serif; font-optical-sizing: none; font-variation-settings: 'opsz' 18;
 }
-
-.pp-layout-grid{column-gap:min(1.0416667vw,20px);row-gap:min(1.0416667vw,20px)}
-.pp-layout-tile{overflow:visible;box-shadow:none;background:transparent}
-.pp-layout-panel{width:100%;height:100%;position:relative;overflow:hidden;border-radius:inherit;background:#f5f5f5;box-shadow:0 min(.208333vw,4px) min(7.8125vw,150px) #0000001a}
-.pp-layout-panel>img{display:block;width:100%;height:100%;object-fit:fill}
-.pp-layout-character .pp-layout-panel{background:#1153b5}
-.pp-layout-logic .pp-layout-panel{background:#eaeaea}
-.pp-layout-phone .pp-layout-panel{background:#e9e9e9}
-@media(max-width:650px){.pp-layout-grid{gap:10px}.pp-layout-tile{box-shadow:none}.pp-layout-panel{box-shadow:0 2px 32px #00000012}}
+.pp-layout-header {
+  width: min(79%, 1517px); min-height: min(21.5625vw, 414px);
+  margin: 0 auto min(5.208333vw, 100px); text-align: center;
+}
+.pp-layout-badge {
+  display: inline-block; padding: .48em .92em; border-radius: .54em;
+  background: #1f52c4; color: #fff; font-size: min(1.46vw, 28px); font-weight: 600; line-height: 1.15;
+}
+.pp-layout-header h2 {
+  margin: min(1.38vw, 26px) 0 0; font-weight: 600; font-size: min(4.82vw, 92px);
+  line-height: 1.055; letter-spacing: -.024em; text-wrap: balance; font-variation-settings: 'opsz' 18, 'wdth' 112.5;
+}
+.pp-layout-header p {
+  margin: min(3.07vw, 59px) auto 0; max-width: 33em; color: #656970;
+  font-size: min(1.68vw, 32px); font-weight: 550; line-height: 1.24; text-wrap: balance;
+}
+.pp-layout-grid { position: relative; width: min(85.677083%, 1645px); aspect-ratio: 1645 / 1354; margin-inline: auto; gap: min(1.0416667vw, 20px); }
+.pp-layout-tile {
+  position: absolute; left: calc(var(--x)*100%/1645); top: calc(var(--y)*100%/1354);
+  width: calc(var(--w)*100%/1645); aspect-ratio: var(--w) / var(--h);
+  border-radius: min(1.5625vw, 30px); container-type: inline-size;
+}
+.pp-layout-panel {
+  width: 100%; height: 100%; position: relative; overflow: hidden; border-radius: inherit;
+  background: #f5f5f5; box-shadow: 0 3px min(4.5vw, 84px) #171b2419;
+  box-sizing: border-box; border: 1px solid #ffffff99;
+  display: grid; place-items: center;
+}
+.pp-layout-logic .pp-layout-panel, .pp-layout-phone .pp-layout-panel { background: #eaeaea; }
+.pp-layout-label {
+  position: relative; z-index: 1; margin: 0; width: 86%; text-align: center; text-wrap: balance;
+  color: #60646c; font-size: 8.45cqi; font-weight: 600; line-height: 1.13; letter-spacing: -.018em;
+}
+.pp-layout-label--bottom { position: absolute; bottom: 11%; left: 7%; font-size: 4.18cqi; }
+.pp-layout-data .pp-layout-label--bottom { bottom: 9.5%; line-height: 1.16; }
+.pp-layout-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.pp-layout-device { clip-path: inset(0 0 0 37%); }
+.pp-layout-system .pp-layout-panel { background: #f1f1f1; }
+.pp-layout-system .pp-layout-label {
+  position: absolute; left: 6.4%; top: 26.1%; width: 31%; text-align: left;
+  font-size: 4.19cqi; text-wrap: wrap;
+}
+.pp-layout-character .pp-layout-panel {
+  background: #1153b5;
+}
+.pp-layout-portrait { clip-path: polygon(0 .55%, 27% .55%, 27% 17%, 73% 17%, 73% .55%, 100% .55%, 100% 100%, 0 100%); }
+.pp-layout-character .pp-layout-label {
+  position: absolute; top: 6.35%; left: 7%; font-size: 4.18cqi; color: #e8f0ff; line-height: 1.15;
+}
+.pp-layout-knot { position: absolute; inset: 0 0 21% 0; overflow: hidden; pointer-events: none; }
+.pp-layout-knot img { width: 100%; height: calc(100% / .79); display: block; }
+.pp-layout-clarity .pp-layout-label--bottom { bottom: 12.5%; }
+/* Miniature interface for the example. It intentionally has no interactive controls. */
+.pp-demo {
+  position: absolute; inset: 0 0 27%; overflow: hidden; color: #245883;
+  font-size: 1.9cqi; line-height: 1.15; pointer-events: none;
+}
+.pp-demo-controls {
+  position: absolute; top: 22%; left: -4%; width: 35%;
+  height: 76%; padding: 3% 2.2% 2.1%; display: flex; flex-direction: column;
+  border-radius: 0 3cqi 3cqi 0; background: #fffef7;
+}
+.pp-demo-controls > strong { font-size: 2.35cqi; }
+.pp-demo-controls > small { opacity: .58; margin-top: 5%; font-size: 1.75cqi; }
+.pp-demo-stepper { display: flex; align-items: center; justify-content: space-between; margin-block: 16% 6%; color: #5b85bb; }
+.pp-demo-stepper span { background: #eff0ef; border-radius: 50%; width: 5cqi; height: 5cqi; display: grid; place-items: center; }
+.pp-demo-stepper b { font-size: 3.03cqi; }
+.pp-demo-presets { display: flex; justify-content: space-between; gap: 1%; }
+.pp-demo-presets span { border: 1px solid #e4e6e8; border-radius: 2cqi; padding: .55cqi .6cqi; white-space: nowrap; font-size: 1.22cqi; font-weight: 600; }
+.pp-demo-apply { margin-top: auto; padding-block: 2.1cqi; border-radius: 1.55cqi; background: #5a85c5; color: #fff8df; text-align: center; font-weight: 600; font-size: 1.45cqi; }
+.pp-demo-count {
+  position: absolute; top: 12%; left: 33%; width: 43%; height: 47%; padding: 2.9% 4%;
+  border-radius: 3.2cqi; background: #5a85c5; color: #fff3ce;
+}
+.pp-demo-count strong { font-size: 2.39cqi; }
+.pp-demo-count b { display: block; margin-top: .13em; font-size: 9.15cqi; line-height: .96; }
+.pp-demo-count small { display: block; margin-top: .6em; color: #c4d2ec; font-size: 2.27cqi; font-weight: 600; }
+.pp-demo-count > span { position: absolute; right: 3%; top: 5%; width: 4cqi; height: 4cqi; display: grid; place-items: center; border-radius: 50%; background: #ffffff2e; }
+.pp-demo-count > span svg { width: 42%; height: auto; }
+.pp-demo-orders {
+  position: absolute; top: -1%; left: 78%; width: 25%; height: 60%; padding: 1.5% 1%;
+  border-radius: 0 0 0 3cqi; background: #eab471; color: #fff5dd;
+  display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: .6cqi; font-size: 1.66cqi; font-weight: 600;
+}
+.pp-demo-orders span { display: flex; align-items: center; gap: 1.9cqi; padding: 0 1.8cqi; border-radius: 2cqi 0 0 2cqi; white-space: nowrap; background: #f3c389; }
+.pp-demo-orders span:first-child { opacity: .57; text-decoration: line-through; }
+.pp-demo-orders span:nth-child(2) { background: #fff2cf; color: #9c622f; }
+.pp-demo-orders i, .pp-demo-bars i { font-style: normal; }
+.pp-demo-chart { position: absolute; top: 66%; left: 36%; right: 3.5%; height: 31%; }
+.pp-demo-bars { height: 85%; display: flex; align-items: end; gap: 1%; padding: 0 2.1%; }
+.pp-demo-bars span { position: relative; flex: 1; height: var(--bar); background: #a7bfd9; border-radius: 99px; }
+.pp-demo-bars span:nth-child(5) { background: #245581; }
+.pp-demo-bars span:is(:first-child, :nth-child(4), :nth-child(7)) { background: repeating-linear-gradient(123deg, #a4bbd3 0 1px, #e1e6e9 1px 3px); }
+.pp-demo-bars i { position: absolute; top: 100%; left: 50%; translate: -50% 25%; font-size: 1.05cqi; color: #60646c; }
+@media (max-width: 650px) {
+  .pp-layout { padding: 70px 0 86px; }
+  .pp-layout-header { width: calc(100% - 32px); min-height: 0; margin-bottom: 34px; }
+  .pp-layout-desktop-break { display: none; }
+  .pp-layout-badge { font-size: 14px; }
+  .pp-layout-header h2 { margin-top: 14px; font-size: clamp(28px, 7vw, 45px); line-height: 1.07; }
+  .pp-layout-header p { margin-top: 16px; font-size: 15px; line-height: 1.37; }
+  .pp-layout-grid { width: calc(100% - 24px); aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pp-layout-tile { position: relative; inset: auto; width: auto; border-radius: 14px; }
+  .pp-layout-panel { box-shadow: 0 2px 24px #171b2416; }
+  .pp-layout-data, .pp-layout-system, .pp-layout-character, .pp-layout-clarity { grid-column: 1 / -1; }
+  .pp-layout-label { font-size: max(14px, 8.45cqi); }
+  .pp-layout-label--bottom, .pp-layout-system .pp-layout-label, .pp-layout-character .pp-layout-label { font-size: max(14px, 4.18cqi); }
+}

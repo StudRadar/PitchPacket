@@ -1,92 +1,114 @@
 (() => {
   const section = document.querySelector('.pp-layout');
-  if (!section) return;
+  const grid = section?.querySelector('.pp-layout-grid');
+  if (!grid) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 740px)');
-  const offsets = [[-.54,.72,.10,.01],[-.18,.54,.09,-.02],[.48,.57,.10,.02],[1,.86,.17,.025],[-1,.92,.16,.03],[1.16,1,.20,.045],[-1.12,.93,.17,.015],[-.18,.7,.10,.035],[.75,.7,.13,.055]];
-  const slots = Array.from(section.querySelectorAll('.pp-layout-tile'), (slot,index) => ({
-    slot, card:slot.firstElementChild, offsets:offsets[index] || [0,.5,.09,0], last:''
-  })).filter((item) => item.card);
-  let frame=0;
-  let active=false;
-  const clamp=(n)=>Math.min(1,Math.max(0,n));
+  const offsets = [[-.54,.72,.01],[-.18,.54,-.02],[.48,.57,.02],[1,.86,.025],[-1,.92,.03],[1.16,1,.045],[-1.12,.93,.015],[-.18,.7,.035]];
+  const slots = [...section.querySelectorAll('.pp-layout-tile')].map((slot,index) => ({
+    slot, card: slot.firstElementChild, offsets: offsets[index], last: '', origin: '',
+  }));
+  let frame = 0;
+  let nearby = false;
+  let geometry;
+  const clamp = n => Math.min(1, Math.max(0, n));
+
+  function measure(top) {
+    const height = Math.max(1, innerHeight);
+    const small = narrow.matches;
+    const bounds = grid.getBoundingClientRect();
+    const style = getComputedStyle(grid);
+    const center = bounds.left + bounds.width / 2;
+    const tiles = slots.map(item => {
+      const box = item.slot.getBoundingClientRect();
+      const left = box.left + box.width / 2 < center;
+      const [x,y,phase] = item.offsets;
+      return {
+        item, top: box.top - top, left: box.left, width: box.width, height: box.height,
+        origin: left ? 1 : 0, side: left ? -1 : 1,
+        start: height * (1.36 + phase), end: height * (.20 - phase),
+        x, y, strength: small ? .14 : (box.width > bounds.width * .4 && box.height < box.width * .65 ? .50 : .86),
+      };
+    }).sort((a,b) => Math.abs(a.top-b.top) < 2 ? a.left-b.left : a.top-b.top);
+    return {
+      tiles, height, gapX: (parseFloat(style.columnGap) || 0) * .85, gapY: (parseFloat(style.rowGap) || 0) * .85,
+      spread: Math.min(bounds.width * .24, 340) * (small ? .27 : 1),
+      rise: Math.min(height * .28, 224) * (small ? .46 : 1),
+    };
+  }
+
   function draw() {
-    frame=0;
-    if (!active) return;
-    const h=Math.max(1,window.innerHeight);
-    const box=section.getBoundingClientRect();
-    if (box.top > h*1.35 || box.bottom < -h*.35) return;
-    const small=narrow.matches;
-    const grid=section.querySelector('.pp-layout-grid');
-    if (!grid) return;
-    const gs=getComputedStyle(grid);
-    const gapX=parseFloat(gs.columnGap)||0;
-    const gapY=parseFloat(gs.rowGap)||0;
-    const bounds=grid.getBoundingClientRect();
-    const spread=Math.min(bounds.width*.24,340)*(small?.27:1);
-    const rise=Math.min(h*.28,224)*(small?.46:1);
-    const center=bounds.left+bounds.width/2;
-    const plans=slots.map((item,i)=>{
-      const rect=item.slot.getBoundingClientRect();
-      const [x,y,depth,phase]=item.offsets;
-      const start=h*(1.36+phase);
-      const end=h*(.20-phase);
-      const p=clamp((start-rect.top)/Math.max(1,start-end));
-      const away=Math.pow(1-p,1.52);
-      const leftSide=rect.left+rect.width/2<center;
-      const origin=leftSide?1:0;
-      const side=leftSide?-1:1;
-      const wide=rect.width>bounds.width*.40 && rect.height<rect.width*.65;
-      const strength=small?.14:(wide?.50:.86);
-      const scale=1+strength*away;
-      const dx=side*(.29+Math.abs(x)*.71)*spread*away;
-      const dy=(.67+y*.37)*rise*away;
-      return { item,i,rect,origin,scale,dx,dy,w:rect.width*scale,h:rect.height*scale,
-        x:rect.left+rect.width*origin*(1-scale)+dx,y:rect.top+dy,away };
-    }).sort((a,b)=>Math.abs(a.rect.top-b.rect.top)<2?a.rect.left-b.rect.left:a.rect.top-b.rect.top);
-    const placed=[];
-    for(const card of plans) {
-      // A reference-style fanned entrance; keep each animated rectangle separate.
-      for(const prev of placed) {
-        if(Math.abs(prev.rect.top-card.rect.top)<2) {
-          card.x=Math.max(card.x,prev.x+prev.w+gapX*.85);
+    frame = 0;
+    if (!nearby || motion.matches || document.hidden) return;
+    // Geometry is constant during scroll; only the outer section's vertical offset changes.
+    const box = section.getBoundingClientRect();
+    if (box.top > innerHeight * 1.35 || box.bottom < -innerHeight * .35) return;
+    geometry ??= measure(box.top);
+    const { tiles, gapX, gapY, spread, rise } = geometry;
+    const placed = [];
+    for (const tile of tiles) {
+      const top = box.top + tile.top;
+      const away = (1 - clamp((tile.start - top) / Math.max(1, tile.start - tile.end))) ** 1.52;
+      const scale = 1 + tile.strength * away;
+      const base = tile.left + tile.width * tile.origin * (1 - scale);
+      const plan = {
+        row: tile.top, x: base + tile.side * (.29 + Math.abs(tile.x) * .71) * spread * away,
+        y: top + (.67 + tile.y * .37) * rise * away, w: tile.width * scale, h: tile.height * scale,
+      };
+      // Keep same-row cards separated, then stack around earlier rows as before.
+      for (const earlier of placed) {
+        if (Math.abs(earlier.row - plan.row) < 2) plan.x = Math.max(plan.x, earlier.x + earlier.w + gapX);
+      }
+      for (const earlier of placed) {
+        if (Math.abs(earlier.row - plan.row) >= 2 && earlier.x < plan.x + plan.w && plan.x < earlier.x + earlier.w) {
+          plan.y = Math.max(plan.y, earlier.y + earlier.h + gapY);
         }
       }
-      for(const prev of placed) {
-        if(Math.abs(prev.rect.top-card.rect.top)>=2 && prev.x<card.x+card.w && card.x<prev.x+prev.w) {
-          card.y=Math.max(card.y,prev.y+prev.h+gapY*.85);
-        }
+      placed.push(plan);
+      const x = plan.x - base, y = plan.y - top;
+      const transform = away < .00001 && Math.abs(x) + Math.abs(y) < .02 ? '' :
+        `translate3d(${x.toFixed(3)}px,${y.toFixed(3)}px,0) scale(${scale.toFixed(5)})`;
+      const origin = transform ? (tile.origin ? '100% 0' : '0 0') : '';
+      if (transform !== tile.item.last) {
+        tile.item.card.style.transform = transform;
+        tile.item.last = transform;
       }
-      placed.push(card);
-      const x=card.dx+card.x-(card.rect.left+card.rect.width*card.origin*(1-card.scale)+card.dx);
-      const y=card.y-card.rect.top;
-      const transform=card.away<.00001&&Math.abs(x)+Math.abs(y)<.02?'':'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0) scale('+card.scale.toFixed(5)+')';
-      if(transform!==card.item.last) {
-        card.item.card.style.transformOrigin=transform?(card.origin?'100% 0':'0 0'):'';
-        card.item.card.style.transform=transform;
-        card.item.last=transform;
+      if (origin !== tile.item.origin) {
+        tile.item.card.style.transformOrigin = origin;
+        tile.item.origin = origin;
       }
     }
   }
-  function queue() { if (active && !frame) frame=requestAnimationFrame(draw); }
+
+  function queue() {
+    if (nearby && !motion.matches && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+  }
+  function invalidate() { geometry = undefined; queue(); }
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
   function syncMotion() {
-    active=!motion.matches;
-    if (active) {
-      draw();
-    } else {
-      if (frame) cancelAnimationFrame(frame);
-      frame=0;
-      slots.forEach((item)=>{item.card.style.removeProperty('transform'); item.card.style.removeProperty('transform-origin'); item.card.style.removeProperty('box-shadow'); item.last='';});
-    }
+    if (motion.matches) {
+      stop();
+      for (const item of slots) {
+        item.card.style.removeProperty('transform');
+        item.card.style.removeProperty('transform-origin');
+        item.last = item.origin = '';
+      }
+    } else invalidate();
   }
-  window.addEventListener('scroll',queue,{passive:true});
-  window.addEventListener('resize',queue,{passive:true});
-  window.addEventListener('pageshow',queue);
-  motion.addEventListener('change',syncMotion);
-  if ('ResizeObserver' in window) {
-    const resize=new ResizeObserver(queue);
-    resize.observe(section);
-    if (document.body) resize.observe(document.body);
-  }
-  syncMotion();
+  new IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    if (nearby) invalidate(); else stop();
+  }, { rootMargin: '35% 0px 35% 0px' }).observe(section);
+  const resize = new ResizeObserver(invalidate);
+  resize.observe(section);
+  resize.observe(grid);
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', invalidate, { passive: true });
+  window.addEventListener('pageshow', invalidate);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else invalidate(); });
+  motion.addEventListener('change', syncMotion);
+  narrow.addEventListener('change', invalidate);
 })();
