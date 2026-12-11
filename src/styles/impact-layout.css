@@ -1,6 +1,6 @@
 /* Reference grid: 1645 × 1354 design units. */
 .pp-layout {
-  position: relative; display: flow-root; isolation: isolate; overflow: clip;
+  position: relative; display: flow-root; isolation: isolate; overflow: clip; contain: paint;
   background: #eaeaea; padding: min(5.9375vw, 114px) 0 min(11.25vw, 216px); color: #171b24;
   font-family: 'TikTok Sans', 'Segoe UI', sans-serif; font-optical-sizing: none; font-variation-settings: 'opsz' 18;
 }
@@ -28,7 +28,7 @@
 }
 .pp-layout-panel {
   width: 100%; height: 100%; position: relative; overflow: hidden; border-radius: inherit;
-  background: #f5f5f5; box-shadow: 0 3px min(4.5vw, 84px) #171b2419;
+  background: #f5f5f5; box-shadow: 0 3px 22px #171b2415;
   box-sizing: border-box; border: 1px solid #ffffff99;
   display: grid; place-items: center;
 }
@@ -55,6 +55,7 @@
 }
 .pp-layout-knot { position: absolute; inset: 0 0 21% 0; overflow: hidden; pointer-events: none; }
 .pp-layout-knot img { width: 100%; height: calc(100% / .79); display: block; }
+.pp-layout-knot-motion { position: absolute; inset: 0; }
 .pp-layout-clarity .pp-layout-label--bottom { bottom: 12.5%; }
 /* Miniature interface for the example. It intentionally has no interactive controls. */
 .pp-demo {
@@ -107,7 +108,7 @@
   .pp-layout-header p { margin-top: 16px; font-size: 15px; line-height: 1.37; }
   .pp-layout-grid { width: calc(100% - 24px); aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pp-layout-tile { position: relative; inset: auto; width: auto; border-radius: 14px; }
-  .pp-layout-panel { box-shadow: 0 2px 24px #171b2416; }
+  .pp-layout-panel { box-shadow: 0 2px 12px #171b2415; }
   .pp-layout-data, .pp-layout-system, .pp-layout-character, .pp-layout-clarity { grid-column: 1 / -1; }
   .pp-layout-label { font-size: max(14px, 8.45cqi); }
   .pp-layout-label--bottom, .pp-layout-system .pp-layout-label, .pp-layout-character .pp-layout-label { font-size: max(14px, 4.18cqi); }

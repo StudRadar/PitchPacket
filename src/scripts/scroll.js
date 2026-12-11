@@ -3,6 +3,16 @@ function enableWheelSmoothing(softenPixelBursts = false) {
   const root = document.scrollingElement;
   if (!root) return;
 
+  // Let the browser scroll this section directly instead of intercepting the wheel.
+  let approachActive = false;
+  const approach = document.getElementById('pitch-approach');
+  if (approach && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      approachActive = entry.isIntersecting;
+      if (approachActive) stop();
+    }, { rootMargin: '-40% 0px -40% 0px' }).observe(approach);
+  }
+
   const smoothingTime = 68;
   let frame = 0;
   let position = 0;
@@ -33,7 +43,7 @@ function enableWheelSmoothing(softenPixelBursts = false) {
   window.addEventListener('wheel', event => {
     const mode = event.deltaMode;
     const delta = event.deltaY;
-    if (reduced.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
+    if (approachActive || reduced.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
       event.shiftKey || !delta || Math.abs(event.deltaX) >= Math.abs(delta)) {
       stop();
       return;
