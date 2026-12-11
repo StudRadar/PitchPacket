@@ -32,6 +32,7 @@
   box-sizing: border-box; border: 1px solid #ffffff99;
   display: grid; place-items: center;
 }
+.pp-layout-is-near .pp-layout-panel { will-change: transform; }
 .pp-layout-logic .pp-layout-panel, .pp-layout-phone .pp-layout-panel { background: #eaeaea; }
 .pp-layout-label {
   position: relative; z-index: 1; margin: 0; width: 86%; text-align: center; text-wrap: balance;
