@@ -1,0 +1,12 @@
+{
+  "name": "pitchpacket-rebuild",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "preview": "node tools/preview.mjs dist",
+    "test": "node --test tests/static.test.mjs"
+  },
+  "engines": {"node": ">=20"}
+}

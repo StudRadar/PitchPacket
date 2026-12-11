@@ -1,0 +1,24 @@
+.mobius-panel[data-project-tone="aifort"], .mobius-panel[data-project-tone="aifort"]::backdrop { --mobius-tint: 20 20 20; --mobius-tint-opacity: 94%; }
+.mobius-panel[data-project-tone="aifort"] {color: #f5f6fa;}
+.mobius-panel[data-project-tone="aifort"] .mobius-card {aspect-ratio:16 / 9;}
+.mobius-panel[data-project-tone="aifort"] .mobius-card img {width:100%;height:100%;object-fit:contain;}
+.mobius-panel[data-project-tone="aifort"] .aifort-art {position:absolute;inset:0;pointer-events:none;background-color:rgb(var(--mobius-tint));background-size:contain;background-position:center;background-repeat:no-repeat;border-radius:inherit;border:1px solid rgb(255 255 255/.25);box-sizing:border-box;}
+@media (prefers-reduced-motion:no-preference) {
+  .mobius-panel[data-project-tone="aifort"] .aifort-art { animation:aifort-art-arrives 125ms ease-out both; }
+  .mobius-panel[data-project-tone="aifort"] [data-aifort-playing] > img { opacity:0;transition:opacity 0s 130ms; }
+  @keyframes aifort-art-arrives { from {opacity:0} to {opacity:1} }
+}
+[data-aifort-expand] {background:transparent;color:inherit;padding:0;border:0;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;}
+[data-aifort-expand]:hover {opacity:.72;}
+[data-aifort-expanded] .mobius-stage {width:100%;height:min(75svh,78vw);max-height:80svh;}
+[data-aifort-expanded] .mobius-card {visibility:hidden;}
+[data-aifort-expanded] .mobius-card[aria-hidden="false"] {visibility:visible;width:min(94vw,calc(74svh * 16 / 9));transform:none!important;z-index:1!important;transition:none;}
+[data-aifort-expanded] .mobius-bar {translate:none;}
+.mobius-case .mobius-case-link[aria-controls="mobius-case-aifort"] .mobius-case-stack { background:rgb(20 20 20); }
+@media (max-height:460px) {
+  [data-aifort-expanded].mobius-panel[open] {display:block;position:fixed;inset:0;padding:0;}
+  [data-aifort-expanded] .mobius-stage {position:absolute;inset:46px 8px 48px;width:auto;height:auto;max-height:none;}
+  [data-aifort-expanded] .mobius-card[aria-hidden="false"] {width:min(calc(100vw - 24px),calc((100svh - 94px) * 16 / 9));}
+  [data-aifort-expanded] .mobius-bar {position:absolute;inset:auto 0 2px;}
+  [data-aifort-expanded] .mobius-panel-heading {--mobius-heading-top:10px;}
+}

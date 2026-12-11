@@ -1,0 +1,6 @@
+dist/
+builds/
+node_modules/
+reference/
+qa/
+__pycache__/

@@ -1,0 +1,63 @@
+(() => {
+  const section = document.querySelector('#start.entry-scenarios');
+  const intro = section?.previousElementSibling;
+  if (!intro?.classList.contains('entry-scenarios-intro')) return;
+  const stage = intro.querySelector('.entry-intro-stage');
+  const title = intro.querySelector('.entry-intro-title');
+  const badge = section.querySelector('.mobius-portfolio-heading');
+  const cardsStage = section.querySelector('.services-stage');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  const clamp = n => Math.min(1,Math.max(0,n));
+  const ease = n => n*n*(3-2*n);
+  const px = n => n.toFixed(2)+'px';
+  let frame=0, sizeDirty=true, measured=null;
+  const draw=() => {
+    frame=0;
+    if (!motion.matches) return;
+    const h=stage.clientHeight;
+    if (!h) return;
+    if (sizeDirty) {
+      sizeDirty=false;
+      const br=badge.getBoundingClientRect(), sr=cardsStage.getBoundingClientRect(), style=getComputedStyle(badge);
+      intro.style.setProperty('--entry-overlap',px(br.top-sr.top + br.height/2 + h*.18));
+      const badgeTextWidth = Math.max(1, br.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      measured={radius:parseFloat(style.borderTopLeftRadius)||0, scale:Math.min(.6,badgeTextWidth/Math.max(1,title.offsetWidth))};
+      if(style.backgroundColor!=='rgba(0, 0, 0, 0)')stage.style.setProperty('--entry-blue',style.backgroundColor);
+    }
+    const rect=intro.getBoundingClientRect();
+    const travel=Math.max(1,rect.height-h);
+    const finished=-rect.top>=travel;
+    stage.toggleAttribute('data-entry-finished',finished);
+    section.toggleAttribute('data-entry-landing',!finished);
+    if(finished || rect.top>h) return;
+    const progress=clamp(-rect.top/travel);
+    const fill=ease(clamp((h*.90-rect.top)/(h*.74)));
+    const morph=ease(clamp((progress-.22)/.78));
+    const a=stage.getBoundingClientRect(), b=badge.getBoundingClientRect();
+    const offset=Math.max(0,travel+rect.top);
+    const x=b.left-a.left, y=b.top-a.top-offset;
+    const set=(key,v)=>stage.style.setProperty('--entry-'+key,v);
+    set('top',px(y*morph));
+    set('right',px((a.width-x-b.width)*morph));
+    set('bottom',px((h-y-b.height)*morph));
+    set('left',px(x*morph));
+    set('round',px(measured.radius*morph));
+    set('x',px(a.width/2+(x+b.width/2-a.width/2)*morph));
+    set('y',px(h/2+(y+b.height/2-h/2)*morph));
+    set('fill',String(fill));
+    set('scale',String(1+(measured.scale-1)*morph));
+    set('title',String(ease(clamp((fill-.22)/.68))));
+  };
+  const request = () => { if (!frame) frame=requestAnimationFrame(draw); };
+  const resize=() => { sizeDirty=true; request(); };
+  const sync=() => {
+    intro.toggleAttribute('data-entry-motion',motion.matches);
+    if(!motion.matches)section.removeAttribute('data-entry-landing');
+    resize();
+  };
+  window.addEventListener('scroll',request,{passive:true});
+  window.addEventListener('resize',resize,{passive:true});
+  motion.addEventListener('change',sync);
+  document.fonts?.ready.then(resize);
+  sync();
+})();

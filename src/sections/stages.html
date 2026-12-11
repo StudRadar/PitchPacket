@@ -1,0 +1,29 @@
+<section class="services entry-scenarios" id="start" aria-labelledby="pitch-entry-heading">
+  <div class="services-stage">
+    <div class="services-light" aria-hidden="true"></div>
+    <div class="entry-scenarios-heading mobius-heading-stage">
+      <p class="mobius-portfolio-heading">С чего начнём</p>
+      <h2 class="mobius-projects-heading" id="pitch-entry-heading">На каком вы этапе?</h2>
+    </div>
+    <div class="services-list">
+      <article class="service-card"><h3 id="entry-card-title-1">Презентации пока нет</h3><p>Разберёмся в продукте, отберём главные аргументы и соберём презентацию с нуля.</p><button class="entry-card-trigger" type="button" aria-haspopup="dialog" aria-controls="entry-feedback" aria-labelledby="entry-card-title-1"></button></article>
+      <article class="service-card"><h3 id="entry-card-title-2">Есть черновик</h3><p>Найдём, где теряется мысль, выстроим аргументы и оформим слайды в едином стиле.</p><button class="entry-card-trigger" type="button" aria-haspopup="dialog" aria-controls="entry-feedback" aria-labelledby="entry-card-title-2"></button></article>
+      <article class="service-card"><h3 id="entry-card-title-3">Есть готовая презентация</h3><p>Адаптируем слайды под новую аудиторию, обновим цифры и уложим выступление в регламент.</p><button class="entry-card-trigger" type="button" aria-haspopup="dialog" aria-controls="entry-feedback" aria-labelledby="entry-card-title-3"></button></article>
+    </div>
+  </div>
+</section>
+
+<dialog id="entry-feedback" class="entry-feedback" aria-labelledby="entry-feedback-title">
+  <button class="entry-feedback-close" type="button" aria-label="Закрыть">×</button>
+  <h2 id="entry-feedback-title">Расскажите о задаче</h2>
+  <p class="entry-feedback-stage"></p>
+  <form method="dialog">
+    <label>Как к вам обращаться<input name="name" autocomplete="name" maxlength="100" placeholder="Имя"></label>
+    <label>Куда вам ответить<input name="contact" required maxlength="160" placeholder="Telegram или почта"></label>
+    <label>Что нужно сделать?<textarea name="task" required maxlength="2000" rows="3" placeholder="Кому показываете презентацию и к какой дате она нужна?"></textarea></label>
+    <p class="entry-feedback-note">В превью заявки не отправляются. Можно скопировать заполненную заявку.</p>
+    <button class="entry-feedback-submit" type="submit">Скопировать заявку</button>
+    <p class="entry-feedback-status" role="status"></p>
+    <textarea class="entry-feedback-copy" aria-label="Текст заявки" readonly hidden></textarea>
+  </form>
+</dialog>

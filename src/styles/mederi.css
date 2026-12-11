@@ -1,0 +1,29 @@
+.mobius-panel[data-project-tone="mederi"], .mobius-panel[data-project-tone="mederi"]::backdrop { --mobius-tint: 248 249 250; }
+.mobius-panel[data-project-tone="mederi"] {color: #17191e;}
+.mobius-panel[data-project-tone="mederi"] .mobius-card {aspect-ratio:16 / 9;}
+.mobius-panel[data-project-tone="mederi"] .mobius-card img {width:100%;height:100%;object-fit:contain;}
+.mobius-panel[data-project-tone="mederi"] .mederi-art {position:absolute;inset:0;pointer-events:none;background-color:rgb(var(--mobius-tint));background-size:contain;background-position:center;background-repeat:no-repeat;border-radius:inherit;border:1px solid rgb(255 255 255/.25);box-sizing:border-box;}
+@media (prefers-reduced-motion:no-preference) {
+  .mobius-panel[data-project-tone="mederi"] .mederi-art { animation:mederi-art-arrives 125ms ease-out both; }
+  .mobius-panel[data-project-tone="mederi"] [data-mederi-playing] > img { opacity:0;transition:opacity 0s 130ms; }
+  @keyframes mederi-art-arrives { from {opacity:0} to {opacity:1} }
+}
+[data-mederi-expand] {background:transparent;color:inherit;padding:0;border:0;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;}
+[data-mederi-expand]:hover {opacity:.72;}
+[data-mederi-expanded] .mobius-stage {width:100%;height:min(75svh,78vw);max-height:80svh;}
+[data-mederi-expanded] .mobius-card {visibility:hidden;}
+[data-mederi-expanded] .mobius-card[aria-hidden="false"] {visibility:visible;width:min(94vw,calc(74svh * 16 / 9));transform:none!important;z-index:1!important;transition:none;}
+[data-mederi-expanded] .mobius-bar {translate:none;}
+/* The base CSS used positional cover colors. Keep all original cover colors when inserting a card. */
+.mobius-case .mobius-case-link:is([aria-controls="mobius-case-0"],[aria-controls="mobius-case-3"]) .mobius-case-stack { background:#141615; }
+.mobius-case .mobius-case-link[aria-controls="mobius-case-2"] .mobius-case-stack { background:#e2e8ec; }
+.mobius-case .mobius-case-link[aria-controls="mobius-case-4"] .mobius-case-stack { background:#dd5444; }
+.mobius-case .mobius-case-link:is([aria-controls="mobius-case-1"],[aria-controls="mobius-case-5"],[aria-controls="mobius-case-6"]) .mobius-case-stack { background:#f7f7f7; }
+.mobius-case .mobius-case-link[aria-controls="mobius-case-mederi"] .mobius-case-stack { background:rgb(248 249 250); }
+@media (max-height:460px) {
+  [data-mederi-expanded].mobius-panel[open] {display:block;position:fixed;inset:0;padding:0;}
+  [data-mederi-expanded] .mobius-stage {position:absolute;inset:46px 8px 48px;width:auto;height:auto;max-height:none;}
+  [data-mederi-expanded] .mobius-card[aria-hidden="false"] {width:min(calc(100vw - 24px),calc((100svh - 94px) * 16 / 9));}
+  [data-mederi-expanded] .mobius-bar {position:absolute;inset:auto 0 2px;}
+  [data-mederi-expanded] .mobius-panel-heading {--mobius-heading-top:10px;}
+}
