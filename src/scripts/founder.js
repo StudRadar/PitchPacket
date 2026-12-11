@@ -622,12 +622,12 @@ function enableFounder(reduced                ) {
       resetGaze();
       return;
     }
-    if (!mediaReady || gazeVideo.seeking) return;
+    if (!mediaReady) return;
 
     const goal = pointerAngle();
     if (goal !== undefined) lastPointerGoal = goal;
     const swift = time < swiftUntil;
-    const dt = previousGazeTick ? Math.min(.040, (time - previousGazeTick) / 1000) : .016;
+    const dt = previousGazeTick ? Math.min(.055, (time - previousGazeTick) / 1000) : .016;
     previousGazeTick = time;
     const follow = (distance        , speed        , damping        , maxStep        ) => {
       if (Math.abs(distance) < .024) return distance;
@@ -650,23 +650,20 @@ function enableFounder(reduced                ) {
       const urgency = swift || Math.abs(remaining) > 40;
       moving = Math.abs(remaining) > .45;
       followAngle = moving
-        ? followAngle  + follow(remaining, urgency ? 1150 : 660, urgency ? .045 : .066, urgency ? 34 : 18)
+        ? followAngle  + follow(remaining, urgency ? 1220 : 740, urgency ? .036 : .055, urgency ? 34 : 18)
         : goal;
       ringTime = poseAt(followAngle);
     }
 
     const nextFrame = Math.min(192, Math.round(ringTime * 24));
     const nextTime = nextFrame ? (nextFrame + .08) / 24 : 0;
-    // Keep at most one decoder request in flight. On seeked, use the latest cursor
-    // target so a quick reversal never has to finish a queued turn first.
-    if (Math.abs(nextTime - gazeVideo.currentTime) > .018) gazeVideo.currentTime = nextTime;
+    // A slow frame decode must not pause the pointer-follow clock.
+    // Once the decoder is free, seek to the newest pose, never queue old ones.
+    if (!gazeVideo.seeking && Math.abs(nextTime - gazeVideo.currentTime) > .018) gazeVideo.currentTime = nextTime;
     gaze.classList.add('has-gaze-video');
 
-    if (moving) {
-      if (!gazeVideo.seeking) scheduleGaze();
-    } else {
-      previousGazeTick = 0;
-    }
+    if (moving) scheduleGaze();
+    else previousGazeTick = 0;
   }
 
   function scheduleGaze() {
