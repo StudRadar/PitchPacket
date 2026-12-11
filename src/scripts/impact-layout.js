@@ -120,38 +120,67 @@
   const section = document.getElementById('pitch-approach');
   if (!section || !('IntersectionObserver' in window)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches) return;
-
-  // The detailed vector morph repaints on every frame. Run it at most once,
-  // while the illustration is in view and the page has stopped scrolling.
   const poster = section.querySelector('.pp-layout-knot img');
   if (!poster?.dataset.motionSrc) return;
-  let visible = false, started = false, timer;
-  const player = new Image();
-  player.alt = '';
-  player.className = 'pp-layout-knot-motion';
-  const reset = () => {
+
+  // Pause the SVG's own timeline instead of destroying it on a scroll event.
+  let visible = false, svg, loading, timer, finished = false, unavailable = false;
+  function loadKnot() {
+    loading ??= fetch(poster.dataset.motionSrc).then(response => {
+      if (!response.ok) throw new Error('Knot animation unavailable');
+      return response.text();
+    }).then(text => {
+      const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+      if (root.namespaceURI !== 'http://www.w3.org/2000/svg' || root.localName !== 'svg') {
+        throw new Error('Invalid knot animation');
+      }
+      root.classList.add('pp-layout-knot-motion');
+      root.setAttribute('aria-hidden', 'true');
+      root.setAttribute('focusable', 'false');
+      // The surrounding media-query listener already handles motion preferences.
+      root.querySelector('style')?.remove();
+      root.querySelector('.pp-knot-still')?.remove();
+      const effect = root.querySelector('animate');
+      if (!effect || typeof root.pauseAnimations !== 'function') throw new Error('SVG animation not supported');
+      effect.setAttribute('begin', 'indefinite');
+      effect.setAttribute('dur', '5.2s');
+      effect.addEventListener('endEvent', () => {
+        finished = true;
+        root.pauseAnimations();
+      });
+      return root;
+    }).catch(() => { unavailable = true; });
+    return loading;
+  }
+  function canPlay() { return visible && !finished && !unavailable && !reduced.matches && !document.hidden; }
+  function schedule() {
     clearTimeout(timer);
-    player.remove();
-    player.removeAttribute('src');
-  };
-  const maybePlay = () => {
-    reset();
-    if (!visible || started || reduced.matches || document.hidden) return;
-    timer = setTimeout(() => {
-      if (!visible || started || reduced.matches || document.hidden) return;
-      started = true;
-      player.src = poster.dataset.motionSrc;
-      poster.after(player);
-      timer = setTimeout(reset, 8000);
-    }, 350);
-  };
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    maybePlay();
-  }, { threshold: .65 });
-  visibility.observe(poster.parentElement);
-  window.addEventListener('scroll', maybePlay, { passive: true });
-  document.addEventListener('visibilitychange', maybePlay);
-  reduced.addEventListener('change', maybePlay);
+    if (svg?.ownerDocument === document) svg.pauseAnimations();
+    if (!canPlay()) return;
+    timer = setTimeout(async () => {
+      if (!svg) {
+        const root = await loadKnot();
+        if (root && !svg && canPlay()) {
+          // Re-enter via the idle timer; the file may have loaded during a scroll.
+          svg = root;
+          schedule();
+        }
+      } else if (canPlay()) {
+        if (svg.ownerDocument !== document) {
+          poster.after(svg);
+          svg.setCurrentTime(0);
+          svg.querySelector('animate').beginElement();
+        }
+        svg.unpauseAnimations();
+      }
+    }, 220);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+    if (visible && !reduced.matches && !document.hidden) loadKnot();
+    schedule();
+  }, { threshold: .25 }).observe(poster.parentElement);
+  window.addEventListener('scroll', schedule, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener('change', schedule);
 })();

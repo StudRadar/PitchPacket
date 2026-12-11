@@ -690,7 +690,7 @@ button { font: inherit; color: inherit; }
   transform: none; transform-origin: center; pointer-events: none; user-select: none;
   box-shadow: 0 3px 8px rgb(22 26 38 / .10);
 }
-.founder-hammer { position: absolute; z-index: 4; width: clamp(82px, 8vw, 132px); translate: -18% -45%; pointer-events: none; }
+.founder-hammer { position: absolute; top: 0; left: 0; z-index: 4; width: clamp(82px, 8vw, 132px); translate: -18% -45%; pointer-events: none; }
 @media (width > 780px) {
   .founder-quote[data-side='right'] { --quote-angle: 11deg; left: calc(50% + var(--figure-height) * .225); right: auto; }
 }

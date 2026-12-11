@@ -35,7 +35,11 @@ function createFounderQuotePile(stage             , layer             , reduced 
   }
 
   function paint(card             ) {
-    card.node.style.transform = 'translate3d(' + (card.x - card.baseW / 2).toFixed(2) + 'px,' + (card.y - card.baseH / 2).toFixed(2) + 'px,0) rotate(' + card.angle.toFixed(5) + 'rad) scale(' + card.scale.toFixed(4) + ')';
+    const transform = 'translate3d(' + (card.x - card.baseW / 2).toFixed(2) + 'px,' + (card.y - card.baseH / 2).toFixed(2) + 'px,0) rotate(' + card.angle.toFixed(5) + 'rad) scale(' + card.scale.toFixed(4) + ')';
+    if (transform !== card.painted) {
+      card.node.style.transform = transform;
+      card.painted = transform;
+    }
   }
 
   // Solve the normal and friction impulses at the point of contact.
@@ -125,8 +129,17 @@ function createFounderQuotePile(stage             , layer             , reduced 
       const dx = h.tx - h.x, dy = h.ty - h.y;
       if (Math.hypot(dx, dy) < .7) return false;
       const extent = h.r + Math.hypot(dx, dy) + 10;
-      return cards.some(c => Math.abs(c.x - h.x) < extent + (c.w + c.h) / 2
-        && Math.abs(c.y - h.y) < extent + (c.w + c.h) / 2);
+      return cards.some(c => {
+        const halfW = c.w / 2, halfH = c.h / 2;
+        if (Math.abs(c.x - h.x) > extent + Math.hypot(halfW, halfH) ||
+            Math.abs(c.y - h.y) > extent + Math.hypot(halfW, halfH)) return false;
+        // Test the actual rotated rectangle before waking the physics solver.
+        const cos = Math.cos(c.angle), sin = Math.sin(c.angle);
+        const x = h.x - c.x, y = h.y - c.y;
+        const u = Math.max(0, Math.abs(x * cos + y * sin) - halfW);
+        const v = Math.max(0, Math.abs(-x * sin + y * cos) - halfH);
+        return u * u + v * v <= extent * extent;
+      });
     });
     head = next;
     if (movedNearCard) {
@@ -580,13 +593,23 @@ function enableFounder(reduced                ) {
     if (mediaReady && !gazeVideo.seeking && gazeVideo.currentTime > .015) gazeVideo.currentTime = 0;
   }
 
+  let pointerGeometry, hammerSize, hammerFrame = 0, pendingHammer;
+  function geometry() {
+    return pointerGeometry ??= { area: stage.getBoundingClientRect(), face: character.getBoundingClientRect() };
+  }
+  function invalidatePointerGeometry() { pointerGeometry = hammerSize = undefined; }
+  window.addEventListener('scroll', () => { pointerGeometry = undefined; }, { passive: true });
+  window.addEventListener('resize', invalidatePointerGeometry, { passive: true });
+  const pointerSize = new ResizeObserver(invalidatePointerGeometry);
+  pointerSize.observe(stage);
+  pointerSize.observe(character);
+
   function pointerAngle() {
     if (!pointer) return undefined;
-    const area = stage .getBoundingClientRect();
+    const { area, face } = geometry();
     if (pointer.x < area.left || pointer.x > area.right || pointer.y < area.top || pointer.y > area.bottom) return undefined;
-    const face = character.getBoundingClientRect();
-    // Offset from the cursor hotspot to the visible metal head of the hammer.
-    const cursor = hammer.hidden ? undefined : hammer.getBoundingClientRect();
+    // The hotspot moves with translate3d; only its dimensions matter here.
+    const cursor = hammer.hidden ? undefined : (hammerSize ??= hammer.getBoundingClientRect());
     const dx = pointer.x + (cursor?.width ?? 0) * .08 - (face.left + face.width / 2);
     const dy = pointer.y - (cursor?.height ?? 0) * .15 - (face.top + face.height * .234);
     if (Math.hypot(dx, dy) < face.height * .033) return lastPointerGoal;
@@ -1031,19 +1054,30 @@ function enableFounder(reduced                ) {
   });
 
 
-  function updateHammerPosition(x        , y        ) {
+  function updateHammerPosition(x, y) {
     if (!gazeAvailable || character.inert || !precisionPointer.matches || !handle.naturalWidth) return;
-    const rect = stage .getBoundingClientRect();
-    hammer.style.left = (x - rect.left) + 'px';
-    hammer.style.top = (y - rect.top) + 'px';
-    hammer.hidden = false;
+    const { area } = geometry();
+    hammer.style.transform = `translate3d(${x - area.left}px, ${y - area.top}px, 0)`;
+    if (hammer.hidden) {
+      hammer.hidden = false;
+      hammerSize = undefined;
+    }
   }
 
-  function showHammer(event              ) {
-    if (event.pointerType === 'mouse') updateHammerPosition(event.clientX, event.clientY);
+  function showHammer(event) {
+    if (event.pointerType !== 'mouse') return;
+    pendingHammer = event;
+    if (!hammerFrame) hammerFrame = requestAnimationFrame(() => {
+      hammerFrame = 0;
+      if (pendingHammer) updateHammerPosition(pendingHammer.clientX, pendingHammer.clientY);
+      pendingHammer = undefined;
+    });
   }
 
   function hideHammer() {
+    if (hammerFrame) cancelAnimationFrame(hammerFrame);
+    hammerFrame = 0;
+    pendingHammer = undefined;
     hammer.hidden = true;
     swing?.cancel();
   }

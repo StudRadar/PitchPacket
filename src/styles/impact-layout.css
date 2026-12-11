@@ -55,8 +55,9 @@
   position: absolute; top: 6.35%; left: 7%; font-size: 4.18cqi; color: #e8f0ff; line-height: 1.15;
 }
 .pp-layout-knot { position: absolute; inset: 0 0 21% 0; overflow: hidden; pointer-events: none; }
-.pp-layout-knot img { width: 100%; height: calc(100% / .79); display: block; }
+.pp-layout-knot :is(img, svg) { width: 100%; height: calc(100% / .79); display: block; }
 .pp-layout-knot-motion { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) { .pp-layout-knot .pp-layout-knot-motion { display: none; } }
 .pp-layout-clarity .pp-layout-label--bottom { bottom: 12.5%; }
 /* Miniature interface for the example. It intentionally has no interactive controls. */
 .pp-demo {
