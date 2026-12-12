@@ -1,0 +1,6 @@
+@scope (.pricing-root) {
+  :scope { isolation:isolate; position:relative; margin:0; background:#fff; color:#111; font-family:Instrument,Arial,sans-serif; font-size:16px; line-height:1.5; letter-spacing:normal; }
+  *, *::before, *::after { box-sizing:border-box }
+  :where(ol,ul) { list-style:revert; margin:revert; padding:revert }
+  button { font:inherit; cursor:pointer }
+}
