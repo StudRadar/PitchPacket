@@ -18,7 +18,7 @@ const styles = await parts('styles',
   ['fonts','foundation','hero-launch','entry-scenarios','portfolio','mederi','aifort','partiya','impact-layout','before-after','pricing'],
   '.css', name => '/* ' + name + ' */\n');
 const scriptBody = await parts('scripts',
-  ['case-motion','entry-heading','entry-feedback','impact-layout','before-after','hero','services','founder','portfolio-motion','scroll','sound','shell','halo','portfolio'],
+  ['case-motion','entry-heading','entry-feedback','pricing','impact-layout','before-after','hero','services','founder','portfolio-motion','scroll','sound','shell','halo','portfolio'],
   '.js', name => ';\n/* ' + name + ' */\n');
 const code = '(() => {\n' + scriptBody + '\n})();\n';
 new Script(code, { filename:'site.js' });

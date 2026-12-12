@@ -5,11 +5,16 @@
       <h2 id="pricing-title">Сколько это стоит</h2>
       <p>Выберите вариант по тому, что у вас уже есть. Точную цену назовём после короткого брифа.</p>
     </header>
-    <div class="pp-prices-grid">
+    <div class="pp-price-tabs" role="tablist" aria-label="Формат презентации" data-pricing-tabs hidden>
+      <button id="pricing-tab-stage" type="button" role="tab" aria-selected="true" aria-controls="pricing-packages" data-pricing-mode="stage">Для выступления</button>
+      <button id="pricing-tab-send" type="button" role="tab" aria-selected="false" aria-controls="pricing-packages" data-pricing-mode="send" tabindex="-1">Для отправки</button>
+    </div>
+    <div class="pp-prices-grid" id="pricing-packages" data-pricing-panel>
       <article class="pp-price-card" aria-labelledby="pp-price-1">
         <div class="pp-price-card-kicker"><span aria-hidden="true">01</span></div>
         <h3 id="pp-price-1">Редизайн</h3>
-        <p class="pp-price-description">Презентация готова, нужен сильный дизайн</p>
+        <p class="pp-price-description" data-pricing-description="0">Презентация готова, нужен сильный дизайн</p>
+        <p class="pp-price-value">&#1086;&#1090;&nbsp;<strong>15&nbsp;000&nbsp;&#8381;</strong></p>
         <button type="button" class="pp-price-cta" data-contact-trigger data-contact-stage="Редизайн" aria-haspopup="dialog">Обсудить редизайн</button>
         <ul class="pp-price-features" aria-label="Что делаем"><li>Разрабатываем единый стиль слайдов</li><li>Превращаем таблицы и схемы в понятные графики</li><li>Верстаем все слайды</li><li>Отдаём файл и PDF</li></ul>
         <div class="pp-price-requirements"><p><strong>От вас:</strong> готовые тексты и цифры</p><p><strong>Не входит:</strong> правки структуры и текстов</p></div>
@@ -17,7 +22,8 @@
       <article class="pp-price-card pp-price-card--featured" aria-labelledby="pp-price-2">
         <div class="pp-price-card-kicker"><span aria-hidden="true">02</span><span class="pp-price-card-badge">Рекомендуем</span></div>
         <h3 id="pp-price-2">Дизайн + логика</h3>
-        <p class="pp-price-description">Есть черновик, но мысль теряется</p>
+        <p class="pp-price-description" data-pricing-description="1">Есть черновик, но мысль теряется</p>
+        <p class="pp-price-value">&#1086;&#1090;&nbsp;<strong>35&nbsp;000&nbsp;&#8381;</strong></p>
         <button type="button" class="pp-price-cta" data-contact-trigger data-contact-stage="Дизайн + логика" aria-haspopup="dialog">Обсудить дизайн и логику</button>
         <ul class="pp-price-features" aria-label="Что делаем"><li>Всё из тарифа «Редизайн»</li><li>Пересобираем структуру: что за чем показывать</li><li>Выстраиваем аргументы и сокращаем текст</li><li>Находим цифры, которые подтверждают вашу мысль</li></ul>
         <div class="pp-price-requirements"><p><strong>От вас:</strong> черновик и ответы на вопросы о проекте</p></div>
@@ -25,9 +31,10 @@
       <article class="pp-price-card" aria-labelledby="pp-price-3">
         <div class="pp-price-card-kicker"><span aria-hidden="true">03</span></div>
         <h3 id="pp-price-3">С нуля до выступления</h3>
-        <p class="pp-price-description">Презентации ещё нет</p>
+        <p class="pp-price-description" data-pricing-description="2">Презентации ещё нет</p>
+        <p class="pp-price-value">&#1086;&#1090;&nbsp;<strong>60&nbsp;000&nbsp;&#8381;</strong></p>
         <button type="button" class="pp-price-cta" data-contact-trigger data-contact-stage="С нуля до выступления" aria-haspopup="dialog">Обсудить презентацию с нуля</button>
-        <ul class="pp-price-features" aria-label="Что делаем"><li>Всё из тарифа «Дизайн + логика»</li><li>Разбираемся в продукте на созвоне</li><li>Пишем тексты слайдов</li><li>Репетируем питч и укладываем выступление в регламент</li></ul>
+        <ul class="pp-price-features" aria-label="Что делаем"><li>Всё из тарифа «Дизайн + логика»</li><li>Разбираемся в продукте на созвоне</li><li>Пишем тексты слайдов</li><li data-pricing-delivery>Репетируем питч и укладываем выступление в регламент</li></ul>
         <div class="pp-price-requirements"><p><strong>От вас:</strong> 1–2 созвона и материалы о проекте</p></div>
       </article>
     </div>
