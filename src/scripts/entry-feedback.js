@@ -22,7 +22,7 @@
   document.querySelectorAll('[data-contact-trigger]').forEach(trigger => {
     trigger.addEventListener('click', event => {
       event.preventDefault();
-      openForm();
+      openForm(trigger.dataset.contactStage || '');
     });
   });
   const enableCards = () => {

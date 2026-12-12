@@ -8,8 +8,8 @@ const directory=process.env.BUILD_DIR || 'dist';
 const html=readFileSync(join(directory,'index.html'),'utf8');
 const read=name=>readFileSync(join(directory,name));
 const manifest=JSON.parse(readFileSync('media-audit.json','utf8'));
-test('11 sections, all local media and index bundle links resolve',()=>{
-  assert.equal((html.match(/<section\b/g)||[]).length,11);
+test('12 sections, all local media and index bundle links resolve',()=>{
+  assert.equal((html.match(/<section\b/g)||[]).length,12);
   const local=[...html.matchAll(/(?:src|href|data-motion|data-poster|data-cover-poster|data-launch-src|data-impact-src)="\.\/([^"]+)"/g)];
   assert.ok(local.length>170);
   for(const [,file] of local) assert.ok(existsSync(join(directory,file)),file);
@@ -34,4 +34,14 @@ test('three motion groups never load their SVG statically and the JS parses',()=
   assert.doesNotMatch(html,/\bsrc="\.\/assets\/cases\//);
   const [,{1:js}]=[null,html.match(/src="\.\/(js\/site\.[\w]+\.js)"/)];
   new Script(read(js).toString('utf8'));
+});
+test('pricing appears on homepage with three offers and no placeholder prices',()=>{
+  const section=html.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section);
+  assert.equal((html.match(/id="pricing"/g)||[]).length,1);
+  assert.equal((section.match(/data-contact-stage=/g)||[]).length,3);
+  assert.match(section,/Редизайн/);
+  assert.match(section,/Дизайн \+ логика/);
+  assert.match(section,/С нуля до выступления/);
+  assert.doesNotMatch(section,/\[\[/);
 });
