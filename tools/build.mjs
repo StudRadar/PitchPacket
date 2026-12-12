@@ -15,15 +15,15 @@ const parts = async (dir, names, extension, boundary) => (
   await Promise.all(names.map(async name => boundary(name) + (await read(dir + '/' + name + extension)).trim()))
 ).join('\n\n');
 const styles = await parts('styles',
-  ['fonts','foundation','hero-launch','entry-scenarios','portfolio','mederi','aifort','partiya','impact-layout','before-after','pricing'],
+  ['fonts','foundation','hero-launch','entry-scenarios','portfolio','mederi','aifort','partiya','impact-layout','before-after','pricing','polish'],
   '.css', name => '/* ' + name + ' */\n');
 const scriptBody = await parts('scripts',
-  ['case-motion','entry-heading','entry-feedback','pricing','impact-layout','before-after','hero','services','founder','portfolio-motion','scroll','sound','shell','halo','portfolio'],
+  ['case-motion','entry-heading','entry-feedback','pricing','impact-layout','before-after','hero','services','founder','portfolio-motion','scroll','shell','halo','portfolio'],
   '.js', name => ';\n/* ' + name + ' */\n');
 const code = '(() => {\n' + scriptBody + '\n})();\n';
 new Script(code, { filename:'site.js' });
 const sections = await parts('sections',
-  ['opening','founder','portfolio','industries','stages','impact','pricing','comparison','services','example','process','faq'],
+  ['opening','founder','portfolio','industries','impact','stages','pricing','comparison','services','faq'],
   '.html', () => '');
 const fingerprint = content => createHash('sha256').update(content).digest('hex').slice(0,12);
 const css = 'css/site.' + fingerprint(styles) + '.css';

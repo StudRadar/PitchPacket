@@ -18,9 +18,12 @@ with sync_playwright() as pw:
   p.wait_for_timeout(700)
   assert len([r for r in request if '/assets/cases/' in r])==0
   assert p.evaluate('document.documentElement.scrollWidth===innerWidth')
-  assert p.locator('section').count()==11
+  assert p.locator('section').count()==10
   # Compact navigation survives scroll and Escape.
   menu=p.locator('.menu-toggle')
+  expect(menu).to_be_hidden()
+  p.evaluate("scrollTo(0,document.querySelector('.hero').offsetHeight+5)")
+  expect(menu).to_be_visible()
   menu.click()
   expect(menu).to_have_attribute('aria-expanded','true')
   p.keyboard.press('Escape')
@@ -56,6 +59,11 @@ with sync_playwright() as pw:
     assert content.startswith(b'%PDF')
     n=modal.locator('.mobius-card').count()
     assert b'/Count '+str(n).encode()+b' ' in content
+   expand=modal.locator('[data-mobius-expand]')
+   expand.click()
+   expect(expand).to_have_attribute('aria-pressed','true')
+   p.keyboard.press('f')
+   expect(expand).to_have_attribute('aria-pressed','false')
    p.keyboard.press('Escape')
    expect(modal).not_to_have_attribute('open','')
    p.wait_for_timeout(120)
@@ -101,13 +109,13 @@ with sync_playwright() as pw:
  p.goto(origin+'/',wait_until='domcontentloaded')
  hero=p.locator('[data-halo-stage]')
  expect(hero).to_have_attribute('data-halo-intro-complete','',timeout=20000)
- for tone,sid,count,layer in [('partiya','mobius-case-0',13,'.partiya-motion'),('mederi','mobius-case-mederi',23,'.mederi-art'),('aifort','mobius-case-aifort',19,'.aifort-art')]:
+ for tone,sid,count,layer in [('partiya','mobius-case-0',13,'.case-motion-art'),('mederi','mobius-case-mederi',23,'.case-motion-art'),('aifort','mobius-case-aifort',19,'.case-motion-art')]:
   case=p.locator(f'button[aria-controls="{sid}"]')
   case.press('Enter')
   modal=p.locator(f'#{sid}')
   expect(modal).to_have_attribute('open','')
   modal.locator('.mobius-card').first.locator(layer).wait_for(state='attached',timeout=22000)
-  toggle=modal.locator(f'[data-{tone}-expand]')
+  toggle=modal.locator('[data-mobius-expand]')
   p.keyboard.press('f');expect(toggle).to_have_attribute('aria-pressed','true')
   p.keyboard.press('f');expect(toggle).to_have_attribute('aria-pressed','false')
   for i in range(count):
@@ -128,5 +136,6 @@ with sync_playwright() as pw:
  assert not errors,errors
  report['animated_slides']=selected
  c.close();b.close()
+Path('qa').mkdir(exist_ok=True)
 Path('qa/behaviors.json').write_text(json.dumps(report,indent=2))
 print('Passed desktop/mobile scenarios and',len(selected),'animated slides.')

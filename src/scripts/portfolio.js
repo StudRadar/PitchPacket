@@ -153,15 +153,19 @@ document.querySelectorAll                   ('.mobius-case-link').forEach((butto
   const card = button.closest             ('.mobius-case') ;
   let pointer                                      ;
   let opening = false;
+  let hoverFrame = 0;
   let reveal                                          ;
 
   const reset = () => {
     pointer = undefined;
+    if (hoverFrame) cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
     delete button.dataset.caseCursor;
     delete button.dataset.casePressed;
-    if (updateCaseHover === paintCursor) updateCaseHover = undefined;
+    if (updateCaseHover === queueCursor) updateCaseHover = undefined;
   };
   function paintCursor() {
+    hoverFrame = 0;
     if (!pointer || !caseHover.matches || panel.open || opening) return;
     const rect = stack.getBoundingClientRect();
     if (pointer.x < rect.left || pointer.x >= rect.right || pointer.y < rect.top || pointer.y >= rect.bottom) {
@@ -170,15 +174,22 @@ document.querySelectorAll                   ('.mobius-case-link').forEach((butto
       return;
     }
     const parent = card.getBoundingClientRect();
-    cursor.style.setProperty('--case-cursor-x', (pointer.x - parent.left) + 'px');
-    cursor.style.setProperty('--case-cursor-y', (pointer.y - parent.top) + 'px');
+    const x = pointer.x - parent.left;
+    const y = pointer.y - parent.top;
+    // Keep the label attached to the pointer, but give its movement a small,
+    // 6px-bounded follow-through rather than a full-card floating animation.
+    const nudge = (value, fraction) => caseMotion.matches ? value
+      : value + 6 * (2 * Math.max(0, Math.min(1, fraction)) - 1);
+    cursor.style.setProperty('--case-cursor-x', nudge(x, x / parent.width) + 'px');
+    cursor.style.setProperty('--case-cursor-y', nudge(y, y / parent.height) + 'px');
     button.dataset.caseCursor = 'true';
   }
+  const queueCursor = () => { if (!hoverFrame) hoverFrame = requestAnimationFrame(paintCursor); };
   const track = (event              ) => {
     if (event.pointerType !== 'mouse' || !caseHover.matches || opening) return;
     pointer = { x: event.clientX, y: event.clientY };
-    updateCaseHover = paintCursor;
-    paintCursor();
+    updateCaseHover = queueCursor;
+    queueCursor();
   };
   button.addEventListener('pointerenter', track);
   button.addEventListener('pointermove', track);
@@ -205,7 +216,6 @@ document.querySelectorAll                   ('.mobius-case-link').forEach((butto
       poster.src = poster.dataset.poster;
     });
     panel.showModal();
-    playPitchCue('case-open');
     const cover = panel.querySelector             ('[data-mobius-cover]') ;
     if (!cover.childElementCount) {
       const image = button.querySelector('img') .cloneNode()                    ;
@@ -235,7 +245,28 @@ document.querySelectorAll                   ('.mobius-case-link').forEach((butto
   });
   const download = panel.querySelector                   ('[data-mobius-download]') ;
   download.addEventListener('click', () => { void saveMobiusPresentation(panel, download); });
+  const expand = panel.querySelector('[data-mobius-expand]');
+  const icon = expand?.querySelector('path');
+  function setExpanded(on) {
+    const label = on ? 'Вернуть карусель' : 'Развернуть слайд';
+    panel.toggleAttribute('data-mobius-expanded', on);
+    if (!expand) return;
+    expand.setAttribute('aria-pressed', String(on));
+    expand.title = label;
+    expand.setAttribute('aria-label', label);
+    icon?.setAttribute('d', on
+      ? 'M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5'
+      : 'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5');
+  }
+  const toggleExpanded = () => setExpanded(!panel.hasAttribute('data-mobius-expanded'));
+  expand?.addEventListener('click', toggleExpanded);
+  panel.addEventListener('keydown', event => {
+    if (!expand || event.repeat || event.ctrlKey || event.metaKey || event.altKey || !['f', 'а'].includes(event.key.toLowerCase())) return;
+    event.preventDefault();
+    toggleExpanded();
+  });
   panel.addEventListener('close', () => {
+    setExpanded(false);
     const focused = document.activeElement;
     if (focused === document.body || !focused || panel.contains(focused)) {
       button.focus({ preventScroll: true });

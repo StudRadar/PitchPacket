@@ -8,8 +8,8 @@ const directory=process.env.BUILD_DIR || 'dist';
 const html=readFileSync(join(directory,'index.html'),'utf8');
 const read=name=>readFileSync(join(directory,name));
 const manifest=JSON.parse(readFileSync('media-audit.json','utf8'));
-test('12 sections, all local media and index bundle links resolve',()=>{
-  assert.equal((html.match(/<section\b/g)||[]).length,12);
+test('10 sections, all local media and index bundle links resolve',()=>{
+  assert.equal((html.match(/<section\b/g)||[]).length,10);
   const local=[...html.matchAll(/(?:src|href|data-motion|data-poster|data-cover-poster|data-launch-src|data-impact-src)="\.\/([^"]+)"/g)];
   assert.ok(local.length>170);
   for(const [,file] of local) assert.ok(existsSync(join(directory,file)),file);
@@ -44,4 +44,14 @@ test('pricing appears on homepage with three offers and no placeholder prices',(
   assert.match(section,/Дизайн \+ логика/);
   assert.match(section,/С нуля до выступления/);
   assert.doesNotMatch(section,/\[\[/);
+});
+
+test('polish keeps section ordering, three rocket captions, and a real heading pair',()=>{
+  const ids=[...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(([,id])=>id);
+  assert.equal(ids[ids.indexOf('industries')+1], 'pitch-approach');
+  assert.ok(!ids.includes('pitch-example') && !ids.includes('process'));
+  assert.equal((html.match(/<div class="founder-launch-copy /g)||[]).length,3);
+  assert.doesNotMatch(html,/Укладываем|pitch-sound-toggle/);
+  assert.match(html,/<h1 id="hero-title"[^>]+><span class="hero-heading-line">Презентации<\/span> <span class="halo-audience">/);
+  assert.equal((html.match(/data-mobius-expand/g)||[]).length,9);
 });

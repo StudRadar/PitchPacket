@@ -301,7 +301,7 @@ function startHaloRing(stage             , motion                ) {
       const animationStep = elapsed < lastIntroFrame ? step * introSpeed : step;
       elapsed = Math.min(elapsed + animationStep, lastIntroFrame);
       const introRotation = mix(.16, .28, ease(diveStart, diveEnd));
-      const rotationSpeed = mix(introRotation, .18, ease(diveEnd, lastIntroFrame));
+      const rotationSpeed = mix(introRotation, .142, ease(diveEnd, lastIntroFrame));
       yaw += animationStep * rotationSpeed + step * velocity;
       velocity *= Math.exp(-4.1 * step);
     }

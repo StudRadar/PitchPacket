@@ -127,7 +127,10 @@ function sphereWash(o, lat, lon) {
   new IntersectionObserver(([entry])=>{
     if(entry.isIntersecting!==arrivalActive){
       arrivalActive=entry.isIntersecting;
-      if(arrivalActive)window.addEventListener('scroll',queueArrival,{passive:true});
+      if(arrivalActive){
+        window.addEventListener('scroll',queueArrival,{passive:true});
+        layout();
+      }
       else window.removeEventListener('scroll',queueArrival);
     }
     queueArrival();
@@ -138,7 +141,7 @@ function sphereWash(o, lat, lon) {
   const damp=(value,max)=>Math.max(-max,Math.min(max,value));
 
   function layout(){
-    if(!root.hasAttribute('data-moving'))return;
+    if(!arrivalActive||!root.hasAttribute('data-moving'))return;
     const r=field.getBoundingClientRect(), c=head.getBoundingClientRect();
     const W=r.width,H=r.height;
     if(W<1||H<1)return;
@@ -165,7 +168,7 @@ function sphereWash(o, lat, lon) {
     paint();
   }
   function paint(){
-    if(!geometry||!root.hasAttribute('data-moving'))return;
+    if(!geometry||!galleryShown||!root.hasAttribute('data-moving'))return;
     const {F,lat,lon,img}=geometry;
     for(let i=0;i<orbitTiles.length;i++){
       const b=orbitTiles[i], azimuth=((lon[i]+angle+Math.PI)%TAU+TAU)%TAU-Math.PI;
@@ -203,8 +206,8 @@ function sphereWash(o, lat, lon) {
     sphere.hidden=!moving;originalDeck.hidden=moving;
     toggle.textContent=moving?'Все слайды':'Вернуться к орбите';
     toggle.hidden=reduced.matches;
-    if(moving)layout();
     updateArrival();
+    if(moving&&arrivalActive)layout();
     syncMotion();
   }
   function drawSlider(){

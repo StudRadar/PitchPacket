@@ -6,13 +6,17 @@
   const stage = dialog.querySelector('.entry-feedback-stage');
   const status = dialog.querySelector('.entry-feedback-status');
   const copy = dialog.querySelector('.entry-feedback-copy');
-  function openForm(stageName = '') {
+  const contactField = form.elements.namedItem('contact');
+  const defaultContactHint = contactField.placeholder;
+  function openForm(stageName = '', channel = '') {
     if (dialog.open) return;
     stage.textContent = stageName;
     stage.hidden = !stageName;
     status.textContent = '';
     copy.hidden = true;
+    contactField.placeholder = channel === 'Telegram' ? '@имя_в_Telegram' : channel === 'MAX' ? 'Ссылка на ваш профиль в MAX' : defaultContactHint;
     dialog.showModal();
+    if (channel) contactField.focus();
   }
   section.addEventListener('click', event => {
     const trigger = event.target.closest('.entry-card-trigger');
@@ -22,7 +26,7 @@
   document.querySelectorAll('[data-contact-trigger]').forEach(trigger => {
     trigger.addEventListener('click', event => {
       event.preventDefault();
-      openForm(trigger.dataset.contactStage || '');
+      openForm(trigger.dataset.contactStage || '', trigger.dataset.contactChannel || '');
     });
   });
   const enableCards = () => {

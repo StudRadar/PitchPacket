@@ -76,7 +76,8 @@
   display: grid; place-content: center; position: absolute; z-index: 2; top: 0; left: 0;
   width: clamp(80px, 7.4vw, 112px); aspect-ratio: 1; border-radius: 50%;
   margin: 0; translate: calc(var(--case-cursor-x, 0px) - 50%) calc(var(--case-cursor-y, 0px) - 73%); scale: .84;
-  color: #fff; background: var(--brand-blue); text-align: center;
+  color: var(--brand-blue); background: #fff; text-align: center;
+  box-shadow: 0 4px 18px rgb(23 35 65 / 13%);
   font: inherit; font-size: clamp(.85rem, 1.15vw, 1rem); line-height: 1.03; font-weight: 600;
   visibility: hidden; opacity: 0; pointer-events: none;
   transition: opacity 110ms ease-out, scale 145ms ease-out, visibility 110ms;
@@ -91,6 +92,9 @@
   .mobius-case-link:is([data-case-cursor], [data-case-opening]) .mobius-case-stack { scale: 1.025; }
   .mobius-case-link:is([data-case-cursor], [data-case-opening]) .mobius-case-cursor {
     animation: mobius-cursor-pop 310ms both;
+  }
+  .mobius-case-link[data-case-cursor] .mobius-case-cursor {
+    transition: translate 85ms ease-out, opacity 110ms ease-out, scale 145ms ease-out;
   }
   .mobius-case-link:is([data-case-cursor], [data-case-opening]) .mobius-case-cursor > span {
     animation: mobius-cursor-copy 240ms 55ms var(--surface) both;
@@ -138,6 +142,11 @@
       /* Samples of the Services reveal curve: 1 - (1 - progress)^2.15. */
       --case-deal-ease: linear(0, .203, .381, .535, .666, .775, .860, .925, .969, .993, 1);
     }
+    .mobius-cases { margin-top: calc(-1 * clamp(32px, 7svh, 84px)); }
+    .mobius-case:first-child {
+      --case-deal-range: cover 7svh cover calc(100% - 73svh);
+      --case-enter-y: 45svh;
+    }
     .mobius-case:nth-child(even) {
       --case-enter-x: 42vw; --case-enter-roll: 25deg; --case-enter-yaw: -79deg;
       --case-corner-tl: 0px; --case-corner-tr: 60px;
@@ -155,7 +164,7 @@
     }
     .mobius-case-link:focus-visible, .mobius-case-link:focus-visible .mobius-case-stack { animation: none; }
     @keyframes project-deal-in {
-      from { transform: perspective(1200px) translate3d(var(--case-enter-x), 60svh, -230px)
+      from { transform: perspective(1200px) translate3d(var(--case-enter-x), var(--case-enter-y, 60svh), -230px)
         rotateZ(var(--case-enter-roll)) rotateY(var(--case-enter-yaw)) rotateX(38deg) scale(.75); }
       to { transform: perspective(1200px) translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) rotateX(0deg) scale(1); }
     }
@@ -320,4 +329,24 @@ html:has(.mobius-panel[open]) { overflow: hidden; }
   .mobius-panel[open] { align-content: start; }
   .mobius-stage { height: min(56svh, 260px); }
   .mobius-bar { translate: 0 18px; }
+}
+
+/* Same expanded presentation view and controls for every project. */
+[data-mobius-expand] { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
+[data-mobius-expand]:hover { opacity: .7; }
+.mobius-panel[data-mobius-expanded][open] {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch;
+  gap: 6px; padding: 8px clamp(8px, 3vw, 36px);
+}
+[data-mobius-expanded] .mobius-panel-heading { --mobius-heading-top: 15px; }
+[data-mobius-expanded] .mobius-stage { width: 100%; height: 100%; }
+[data-mobius-expanded] .mobius-card { visibility: hidden; }
+[data-mobius-expanded] .mobius-card[aria-hidden="false"] {
+  visibility: visible; width: min(94vw, calc((100svh - 118px) * 16 / 9));
+  transform: none !important; z-index: 1 !important; transition: none;
+}
+[data-mobius-expanded] .mobius-bar { translate: none; }
+@media (max-width: 520px) {
+  .mobius-panel-actions { gap: 1px; }
+  .mobius-panel h2 { max-width: calc(100% - 148px); }
 }

@@ -496,8 +496,8 @@ function enableFounder(reduced                ) {
   const boardingProgress = .4;
   const firstCaption = .605;
   const captionInterval = .127;
-  const haloCaptionStarts = isHalo && captions.length === 4 ? [.605, .711, .810, .897] : null;
-  const captionScrollExtra = haloCaptionStarts ? .43 : isHalo ? .22 : 0;
+  const haloCaptionStarts = isHalo && captions.length === 3 ? [.605, .711, .818] : null;
+  const captionScrollExtra = haloCaptionStarts ? .25 : isHalo ? .22 : 0;
   if (captionScrollExtra) runway.style.setProperty('--launch-runway-scale', String(1 + captionScrollExtra));
   intro.classList.add('has-launch');
   let reactionIndex = 0;
@@ -515,7 +515,6 @@ function enableFounder(reduced                ) {
   let launchInitialized = false;
   let launchGeometryDirty = true;
   let suctionCommitted = false;
-  let launchSoundPlayed = false;
   const launchLock = .08;
 
 
@@ -720,11 +719,6 @@ function enableFounder(reduced                ) {
     const phase = (from        , to        ) => ease(progress, from, to);
     if (progress === 0 && previousLaunchProgress === 0) return;
     const quoteWasHidden = previousLaunchProgress >= .04;
-    if (progress < .08) launchSoundPlayed = false;
-    if (previousLaunchProgress < .395 && progress >= .395 && !launchSoundPlayed) {
-      launchSoundPlayed = true;
-      if (progress < .51 && !reduced.matches) playPitchCue('launch');
-    }
     previousLaunchProgress = progress;
     if (progress < launchLock && suctionCommitted) {
       resetFounder();
@@ -735,13 +729,9 @@ function enableFounder(reduced                ) {
 
     const controls = 1 - phase(.06, .16);
     const previousQuote = 1 - phase(.01, .04);
-    const stageHeight = stage .offsetHeight;
-    const size = rocket.offsetWidth;
-    const characterHeight = character.offsetHeight;
-    const headY = character.offsetTop + characterHeight * .21;
-    const stageWidth = stage.clientWidth;
+    const { stageHeight, size, characterHeight, headY, stageWidth, bankTravel } =
+      launchGeometry ??= measureLaunch();
     const arrivalY = headY - (stageHeight / 2 - size * .136);
-    const bankTravel = Math.min(stage .offsetWidth * .022, 32);
     // Hold near the boarding point until the cards have been collected.
     const bottomY = stageHeight * .56 + size / 2;
     const waitingY = stageHeight * .145 + size * .43;
@@ -793,8 +783,7 @@ function enableFounder(reduced                ) {
     styles.setProperty('--launch-sky-depth', `${skyDepth * 100}%`);
     styles.setProperty('--launch-sky-purple', `${phase(.49, .65) * 100}%`);
     styles.setProperty('--launch-sky-green', `${(isHalo ? phase(.655, .735) : phase(.67, .84)) * 100}%`);
-    if (haloCaptionStarts) styles.setProperty('--launch-sky-teal', String(phase(haloCaptionStarts[2] - .014, haloCaptionStarts[2] + .011) * 100) + '%');
-    styles.setProperty('--launch-sky-return', `${(haloCaptionStarts ? phase(.868, .896) : isHalo ? phase(.805, .853) : phase(.775, .855)) * 100}%`);
+    styles.setProperty('--launch-sky-return', `${(haloCaptionStarts ? phase(.785, .812) : isHalo ? phase(.805, .853) : phase(.775, .855)) * 100}%`);
     styles.setProperty('--launch-halo', String(phase(.365, .413) * (1 - phase(.43, .56))));
     styles.setProperty('--launch-halo-size', String(.74 + phase(.365, .56) * .54));
     const starsOpacity = phase(.39, .48) * (1 - skyHandoff);
@@ -922,6 +911,35 @@ function enableFounder(reduced                ) {
     else launchTimestamp = 0;
   }
 
+  let launchGeometry;
+  let introGeometry;
+  function measureLaunch() {
+    const characterHeight = character.offsetHeight;
+    return {
+      stageHeight: stage.offsetHeight,
+      size: rocket.offsetWidth,
+      characterHeight,
+      headY: character.offsetTop + characterHeight * .21,
+      stageWidth: stage.clientWidth,
+      bankTravel: Math.min(stage.offsetWidth * .022, 32),
+    };
+  }
+
+  function measureIntro() {
+    const distance = Math.max(1, section.offsetTop + parseFloat(getComputedStyle(section).paddingTop));
+    return {
+      distance,
+      launchStart: distance + launchPause.offsetHeight,
+      runwayLength: Math.max(1, runway.offsetHeight),
+    };
+  }
+
+  function invalidateSceneGeometry() {
+    launchGeometry = introGeometry = undefined;
+    launchGeometryDirty = true;
+    scheduleIntro();
+  }
+
   const rocketArt = [...stage.querySelectorAll('img[data-launch-src]')];
   const impactArt = [...stage.querySelectorAll('img[data-impact-src]')];
   function warmArt(images, key) {
@@ -932,19 +950,20 @@ function enableFounder(reduced                ) {
 
   function updateIntro() {
     frame = 0;
-    const distance = Math.max(1, section.offsetTop + parseFloat(getComputedStyle(section).paddingTop));
+    const { distance, launchStart, runwayLength } = introGeometry ??= measureIntro();
     const travel = -intro.getBoundingClientRect().top;
     if (isHalo) {
       const rounding = reduced.matches ? 0 : Math.max(0, Math.min(1, (distance - travel) / 86));
       stage .style.setProperty('--halo-founder-rounding', String(rounding));
     }
     const scroll = travel / distance;
-    const launchStart = distance + launchPause.offsetHeight;
-    if (travel + window.innerHeight * 1.15 >= launchStart &&
-        travel < launchStart + runway.offsetHeight + window.innerHeight) warmArt(rocketArt, 'launchSrc');
+    // The accessible layout keeps the rocket static on its own screen. Do not
+    // fetch both source images during the first-screen waterfall in this mode.
+    const launchPrefetch = window.innerHeight * (reduced.matches ? .55 : 1.15);
+    if (travel + launchPrefetch >= launchStart &&
+        travel < launchStart + runwayLength + window.innerHeight) warmArt(rocketArt, 'launchSrc');
     if (travel + window.innerHeight * .8 >= distance &&
         travel < launchStart) warmArt(impactArt, 'impactSrc');
-    const runwayLength = Math.max(1, runway.offsetHeight);
     const launchScroll = Math.min(1, Math.max(0, (travel - launchStart) / runwayLength));
     launchTarget = reduced.matches ? 0 : captionAdjustedScroll(launchScroll);
     const launchProgress = launchProgressFor(launchTarget);
@@ -986,8 +1005,11 @@ function enableFounder(reduced                ) {
   }
 
   window.addEventListener('scroll', scheduleIntro, { passive: true });
-  window.addEventListener('resize', () => { launchGeometryDirty = true; scheduleIntro(); });
-  reduced.addEventListener('change', () => { launchGeometryDirty = true; scheduleIntro(); });
+  window.addEventListener('pageshow', invalidateSceneGeometry);
+  window.addEventListener('resize', invalidateSceneGeometry, { passive: true });
+  reduced.addEventListener('change', invalidateSceneGeometry);
+  const sceneGeometry = new ResizeObserver(invalidateSceneGeometry);
+  for (const element of [hero, section, stage, launchPause, runway, rocket, character]) sceneGeometry.observe(element);
 
   const hitCanvas = document.createElement('canvas');
   hitCanvas.width = hitCanvas.height = 3;
@@ -1135,7 +1157,6 @@ function enableFounder(reduced                ) {
   void document.fonts.ready.then(fitFounderQuote);
 
   function reactToHit() {
-    playPitchCue('hit');
     updatePileHead(pile.hasCards() ? lastHeadTime : gazeVideo.currentTime);
     pile.drop(quote);
     watchHeadFrames();

@@ -4,7 +4,6 @@ document.querySelectorAll('dialog[data-project-tone]').forEach(panel => {
   const stage = panel.querySelector('[data-mobius-stage]');
   const cards = [...stage.querySelectorAll('.mobius-card')];
   if (!cards.some(card => card.dataset.motion)) return;
-  const toggle = panel.querySelector('[data-' + tone + '-expand]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active, generation = 0, pending, art, objectURL;
   const assets = new Map();
@@ -118,28 +117,10 @@ document.querySelectorAll('dialog[data-project-tone]').forEach(panel => {
   const activeChanges = new MutationObserver(sync);
   const visibility = new MutationObserver(() => {
     if (panel.open) activeChanges.observe(stage, {subtree:true, attributes:true, attributeFilter:['aria-hidden']});
-    else {
-      activeChanges.disconnect();
-      setExpanded(false);
-    }
+    else activeChanges.disconnect();
     sync();
   });
   visibility.observe(panel, {attributes:true, attributeFilter:['open']});
   reduced.addEventListener('change', () => { clearMotion(); active = undefined; sync(); });
 
-  function setExpanded(on) {
-    const label = on ? 'Вернуть карусель' : 'Развернуть слайд';
-    panel.toggleAttribute('data-' + tone + '-expanded', on);
-    if (!toggle) return;
-    toggle.setAttribute('aria-pressed', String(on));
-    toggle.title = label;
-    toggle.setAttribute('aria-label', label);
-  }
-  toggle?.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-pressed') !== 'true'));
-  panel.addEventListener('keydown', event => {
-    if (event.key.toLowerCase() === 'f' && !(event.ctrlKey || event.metaKey || event.altKey)) {
-      event.preventDefault();
-      setExpanded(toggle?.getAttribute('aria-pressed') !== 'true');
-    }
-  });
 });

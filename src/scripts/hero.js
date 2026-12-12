@@ -95,8 +95,8 @@ function enableHeroHeadline(hero             , reduced                ) {
   const mask = hero.querySelector             ('[data-hero-words]') ;
   const firstWord = mask.querySelector             ('.hero-word') ;
   const words = mask.dataset.heroWords .split('|');
-  const duration = 760;
-  const rise = 'cubic-bezier(.36, .03, .2, 1)';
+  const duration = 690;
+  const rise = 'cubic-bezier(.25,.68,.26,1)';
   let current = firstWord;
   let index = 0;
   let inView = false;
@@ -112,14 +112,14 @@ function enableHeroHeadline(hero             , reduced                ) {
     mask.append(incoming);
 
     const exit = outgoing.animate([
-      { transform: 'translateY(0)', easing: rise },
-      { transform: 'translateY(-104%)', offset: .8 },
-      { transform: 'translateY(-104%)' },
+      { transform: 'translateY(0) scaleY(1)', opacity: 1, easing: rise },
+      { transform: 'translateY(-108%) scaleY(.88)', opacity: 0, offset: .68 },
+      { transform: 'translateY(-108%) scaleY(.88)', opacity: 0 },
     ], { duration, fill: 'both' });
     const enter = incoming.animate([
-      { transform: 'translateY(100%)', easing: rise },
-      { transform: 'translateY(-4%)', offset: .8, easing: 'cubic-bezier(.2, .8, .42, 1)' },
-      { transform: 'translateY(0)' },
+      { transform: 'translateY(106%) scaleY(.9)', opacity: .35, easing: rise },
+      { transform: 'translateY(-5%) scaleY(1.055)', opacity: 1, offset: .78, easing: 'cubic-bezier(.23,.75,.32,1)' },
+      { transform: 'translateY(0) scaleY(1)', opacity: 1 },
     ], { duration, fill: 'both' });
     motions = [exit, enter];
     enter.onfinish = () => {

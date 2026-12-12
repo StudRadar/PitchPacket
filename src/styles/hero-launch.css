@@ -133,9 +133,6 @@
   justify-content: flex-start; color: #17191f; padding-inline: 12px; margin: 0;
 }
 [data-halo-header]:has(.menu-toggle[aria-expanded="true"]) .header-nav a:hover { background: #e9edf6; }
-[data-halo-header][data-header-compact] .header-nav .pitch-sound-toggle:not([hidden]) {
-  justify-self: start; margin: 3px 0 0 7px;
-}
 @media (min-width: 768px) and (max-width: 1023px) {
   [data-halo-header]:not(:has(.menu-toggle[aria-expanded="true"])) .header-nav { display: none; }
 }
