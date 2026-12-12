@@ -99,7 +99,7 @@ async function saveMobiusPresentation(panel                   , button          
   button.disabled = true;
   status.textContent = 'Готовим PDF…';
   try {
-    const images = [...panel.querySelectorAll                  ('.mobius-card img:not(.partiya-motion)')];
+    const images = [...panel.querySelectorAll                  ('.mobius-card img:not(.case-motion-art)')];
     const slides                   = [];
     const canvas = document.createElement('canvas');
     for (const image of images) {

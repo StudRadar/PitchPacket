@@ -1,4 +1,3 @@
-[data-project-tone="partiya"] .partiya-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain}
 [data-partiya-expand]{background:transparent;color:inherit;padding:0;border:0;width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
 [data-partiya-expand]:hover{opacity:.7}
 [data-partiya-expanded] .mobius-stage{width:100%;height:min(75svh,78vw);max-height:80svh}
