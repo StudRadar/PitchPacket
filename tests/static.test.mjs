@@ -58,7 +58,7 @@ test('polish keeps section ordering, three rocket captions, and a real heading p
 test('drawer keeps real destinations and icon-only contact labels',()=>{
   const drawer=html.match(/<dialog class="pitch-drawer"[\s\S]*?<\/dialog>/)?.[0];
   assert.ok(drawer);
-  assert.match(drawer,/class="pitch-drawer-close"/);
+  assert.doesNotMatch(drawer,/class="pitch-drawer-close"/);
   assert.equal((drawer.match(/<a href="#/g)||[]).length,5);
   assert.doesNotMatch(drawer,/ambient-background-shapes|shape-element/);
   const icons=[...html.matchAll(/<button[^>]+data-contact-channel="(?:Telegram|MAX)"[^>]*>([\s\S]*?)<\/button>/g)];

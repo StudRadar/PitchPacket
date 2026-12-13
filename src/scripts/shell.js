@@ -1,6 +1,7 @@
 const header = document.querySelector('[data-header]');
 const menu = header.querySelector('.menu-toggle');
 const drawer = document.getElementById('main-nav');
+const drawerSheet = drawer.querySelector('.pitch-drawer-sheet');
 const hero = document.querySelector('.hero');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const hoverMenu = matchMedia('(hover: hover) and (pointer: fine)');
@@ -22,10 +23,13 @@ menu.addEventListener('pointerenter', event => {
       && performance.now() > suppressHoverUntil) openMenu(event);
 });
 menu.addEventListener('click', openMenu);
+drawerSheet.addEventListener('pointerleave', event => {
+  if (drawer.open && hoverMenu.matches && event.pointerType === 'mouse') closeMenu();
+});
 drawer.addEventListener('keydown', () => drawer.removeAttribute('data-pointer-open'));
 drawer.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
 drawer.addEventListener('click', event => {
-  if (event.target === drawer || event.target.closest('.pitch-drawer-close, .pitch-drawer-links a, [data-contact-trigger]')) closeMenu();
+  if (event.target === drawer || event.target.closest('.pitch-drawer-links a, [data-contact-trigger]')) closeMenu();
 }, { capture: true });
 drawer.addEventListener('close', () => {
   if (!drawer.open) menu.setAttribute('aria-expanded', 'false');
