@@ -52,10 +52,20 @@ function syncHeader() {
 }
 const queueHeader = () => { if (!headerFrame) headerFrame = requestAnimationFrame(syncHeader); };
 window.addEventListener('scroll', queueHeader, { passive: true });
-const headerGeometry = new ResizeObserver(() => {
-  heroHeight = hero.offsetHeight;
-  skyHeight = sky?.offsetHeight ?? heroHeight;
-  queueHeader();
+const headerGeometry = new ResizeObserver(entries => {
+  // The hero sky resizes every frame during the intro. Reuse dimensions
+  // already delivered by the observer and only update if a threshold moved
+  // past the current viewport, rather than scheduling redundant header work.
+  for (const entry of entries) {
+    const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+    if (entry.target === hero) heroHeight = Math.round(height);
+    else if (entry.target === sky) skyHeight = Math.round(height);
+  }
+  if (!sky) skyHeight = heroHeight;
+  const y = window.scrollY;
+  const nextCompact = y >= Math.max(100, heroHeight - 80);
+  const nextOnSky = !nextCompact && y < skyHeight - 52;
+  if (nextCompact !== compact || nextOnSky !== header.hasAttribute('data-halo-sky-header')) queueHeader();
 });
 headerGeometry.observe(hero);
 if (sky) headerGeometry.observe(sky);
