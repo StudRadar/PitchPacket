@@ -19,7 +19,7 @@ test('10 sections, all local media and index bundle links resolve',()=>{
   assert.ok(Buffer.byteLength(html)<150_000,'Base64 must stay out of HTML');
   assert.doesNotMatch(html,/;base64,/);
 });
-test('all animated SVG bytes match the decompressed originals',()=>{
+test('all animated SVG bytes match the verified deployment manifest',()=>{
   assert.equal(Object.keys(manifest.motion).length,55);
   for(const [name,{sha256,svg_bytes}] of Object.entries(manifest.motion)){
     const bytes=read(name);
