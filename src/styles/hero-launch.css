@@ -144,7 +144,8 @@
   opacity: calc(var(--founder-intro-opacity, 1) * var(--halo-copy-opacity, 1));
   pointer-events: none;
 }
-.hero--halo h1 { font-size: clamp(2.06rem, min(4.28vw, 7.7svh), 5.45rem); font-weight: 700; line-height: 1.02; }
+.hero--halo h1 { font-size: clamp(2.06rem, min(4.28vw, 7.7svh), 5.45rem); line-height: 1.02; }
+.hero.hero--halo h1 { font-weight: 600; }
 .hero--halo .hero-heading-line { display: inline; }
 .halo-audience { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: .24em; align-items: center; }
 .hero--halo .hero-word-window { height: 1.16em; }

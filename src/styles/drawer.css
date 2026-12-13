@@ -11,8 +11,8 @@
   font-variation-settings: 'opsz' 18;
   transition: display .36s allow-discrete, overlay .36s allow-discrete;
 }
-.pitch-drawer::backdrop { background: rgb(17 24 37 / 0); transition: background .36s var(--drawer-ease), display .36s allow-discrete, overlay .36s allow-discrete; }
-.pitch-drawer[open]::backdrop { background: rgb(17 24 37 / .57); }
+.pitch-drawer::backdrop { background: rgb(17 24 37 / 0); backdrop-filter: blur(0px); transition: background .36s var(--drawer-ease), backdrop-filter .26s var(--drawer-ease), display .36s allow-discrete, overlay .36s allow-discrete; }
+.pitch-drawer[open]::backdrop { background: rgb(17 24 37 / .42); backdrop-filter: blur(clamp(13px, 1.45vw, 21px)); }
 body:has(.pitch-drawer[open]) { overflow: hidden; }
 .pitch-drawer-sheet, .pitch-drawer-underlay {
   position: absolute; inset: var(--drawer-edge) var(--drawer-edge) auto auto;
@@ -36,7 +36,7 @@ body:has(.pitch-drawer[open]) { overflow: hidden; }
 .pitch-drawer[open] .pitch-drawer-underlay--ice { transition-duration: .43s; transition-delay: .065s; }
 .pitch-drawer[open] .pitch-drawer-sheet { transition-duration: .47s; transition-delay: .13s; }
 @starting-style {
-  .pitch-drawer[open]::backdrop { background: rgb(17 24 37 / 0); }
+  .pitch-drawer[open]::backdrop { background: rgb(17 24 37 / 0); backdrop-filter: blur(0px); }
   .pitch-drawer[open] :is(.pitch-drawer-sheet,.pitch-drawer-underlay) { transform: translateX(calc(100% + var(--drawer-edge) + 32px)); }
 }
 .pitch-drawer-links {
