@@ -573,7 +573,7 @@ function enableFounder(reduced                ) {
   const precisionPointer = matchMedia('(any-pointer: fine)');
   let gazeAvailable = false;
   let gazeFrame = 0;
-  let mediaReady = false;
+  let mediaReady = false, mediaChecked = false;
   let ringTime = 0;
   let previousGazeTick = 0;
   let lastPointerAt = 0;
@@ -582,28 +582,35 @@ function enableFounder(reduced                ) {
   let followAngle                    ;
   let pointer                                      ;
 
-  function warmVideo() {
+  // The neutral poster is already available. Prepare the seek index close to
+  // the portrait, but never eagerly stream all 193 poses on a scroll alone.
+  function warmGazeIndex() {
     if (reduced.matches || !precisionPointer.matches || gazeVideo.hasAttribute('src')) return;
     if (!gazeVideo.canPlayType('video/webm; codecs="vp9"')) return;
-    gazeVideo.preload = 'auto';
-    const connection = (navigator                                                                               ).connection;
-    const useLite = !!gazeVideo.dataset.liteSrc && (connection?.saveData || /^(slow-)?[23]g$/.test(connection?.effectiveType ?? ''));
-    gazeVideo.src = useLite ? gazeVideo.dataset.liteSrc  : gazeVideo.dataset.src ;
-    delete gazeVideo.dataset.src;
+    gazeVideo.preload = 'metadata';
+    gazeVideo.src = gazeVideo.dataset.src;
   }
 
-  gazeVideo.addEventListener('loadeddata', () => {
+  function verifyGazeFrame() {
+    if (mediaChecked || gazeVideo.readyState < 2) return;
     // Browsers that decode VP9 without its alpha channel keep the still poster.
     const probe = document.createElement('canvas');
     probe.width = probe.height = 1;
     const context = probe.getContext('2d', { willReadFrequently: true });
     if (!context) return;
     context.drawImage(gazeVideo, 0, 0);
+    mediaChecked = true;
     mediaReady = context.getImageData(0, 0, 1, 1).data[3] < 16;
     scheduleGaze();
-  }, { once: true });
-  gazeVideo.addEventListener('seeked', scheduleGaze);
+  }
+  gazeVideo.addEventListener('loadedmetadata', scheduleGaze);
+  gazeVideo.addEventListener('loadeddata', verifyGazeFrame, { once: true });
+  gazeVideo.addEventListener('seeked', () => {
+    verifyGazeFrame();
+    scheduleGaze();
+  });
   gazeVideo.addEventListener('error', () => {
+    mediaChecked = true;
     mediaReady = false;
     gaze.classList.remove('has-gaze-video');
   });
@@ -630,6 +637,9 @@ function enableFounder(reduced                ) {
   function pointerAngle() {
     if (!pointer) return undefined;
     const { area, face } = geometry();
+    // The sticky stage reaches the viewport well before the character's head.
+    // Avoid sampling a pose for an offscreen head if the cursor is still on the hero.
+    if (face.top + Math.min(face.height * .15, 80) > innerHeight || face.bottom <= 0) return undefined;
     if (pointer.x < area.left || pointer.x > area.right || pointer.y < area.top || pointer.y > area.bottom) return undefined;
     // The hotspot moves with translate3d; only its dimensions matter here.
     const cursor = hammer.hidden ? undefined : (hammerSize ??= hammer.getBoundingClientRect());
@@ -645,9 +655,12 @@ function enableFounder(reduced                ) {
       resetGaze();
       return;
     }
-    if (!mediaReady) return;
+    if (gazeVideo.readyState < 1 || (mediaChecked && !mediaReady)) return;
 
     const goal = pointerAngle();
+    // Metadata-only preload need not decode a frame. In that case the first
+    // real pointer target starts the seek, while the poster stays visible.
+    if (!mediaReady && goal === undefined) return;
     if (goal !== undefined) lastPointerGoal = goal;
     const swift = time < swiftUntil;
     const dt = previousGazeTick ? Math.min(.055, (time - previousGazeTick) / 1000) : .016;
@@ -683,7 +696,7 @@ function enableFounder(reduced                ) {
     // A slow frame decode must not pause the pointer-follow clock.
     // Once the decoder is free, seek to the newest pose, never queue old ones.
     if (!gazeVideo.seeking && Math.abs(nextTime - gazeVideo.currentTime) > .018) gazeVideo.currentTime = nextTime;
-    gaze.classList.add('has-gaze-video');
+    if (mediaReady) gaze.classList.add('has-gaze-video');
 
     if (moving) scheduleGaze();
     else previousGazeTick = 0;
@@ -710,14 +723,11 @@ function enableFounder(reduced                ) {
     }
     lastPointerAt = now;
     pointer = { x: event.clientX, y: event.clientY };
-    if (gazeAvailable && !reduced.matches) {
-      warmVideo();
-      scheduleGaze();
-    }
+    if (gazeAvailable && !reduced.matches) scheduleGaze();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', stopGaze);
   window.addEventListener('blur', stopGaze);
-  reduced.addEventListener('change', () => { if (gazeAvailable) warmVideo(); scheduleGaze(); });
+  reduced.addEventListener('change', scheduleGaze);
 
   function resetFounder() {
     reactionIndex = 0;
@@ -1045,7 +1055,7 @@ function enableFounder(reduced                ) {
     previousTravel = travel;
     gazeAvailable = (isHalo ? founderVisible : scroll >= .56) && launchProgress < launchLock;
     if (gazeAvailable) {
-      warmVideo();
+      if (travel >= distance - innerHeight * .52) warmGazeIndex();
       if (pointer && stage .contains(document.elementFromPoint(pointer.x, pointer.y))) updateHammerPosition(pointer.x, pointer.y);
       else if (!hammer.hidden) hideHammer();
     } else if (!hammer.hidden) hideHammer();
