@@ -52,7 +52,7 @@ body:has(.pitch-drawer[open]) { overflow: hidden; }
   transition:background-color .22s, color .22s;
 }
 .pitch-drawer-links a:is(:hover,:focus-visible) { background:var(--brand-blue); color:#fff; }
-.pitch-drawer-links a:focus-visible { outline:2px solid #6b95ff; outline-offset:-3px; }
+.pitch-drawer-links a:focus-visible:not(:hover) { outline:2px solid #6b95ff; outline-offset:-3px; }
 
 .pitch-drawer[open] .pitch-drawer-links .halo-nav-window {
   animation: pitch-drawer-row .34s var(--drawer-ease) backwards;
