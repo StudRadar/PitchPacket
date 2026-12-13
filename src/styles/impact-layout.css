@@ -1,30 +1,58 @@
 /* Reference grid: 1645 × 1354 design units. */
 .pp-layout {
   position: relative; display: flow-root; isolation: isolate; overflow: clip; contain: paint;
-  background: #eaeaea; padding: min(5.9375vw, 114px) 0 min(11.25vw, 216px); color: #171b24;
+  background: #e9e9e9; padding: 0 0 min(11.25vw, 216px); color: #171b24;
   font-family: 'TikTok Sans', 'Segoe UI', sans-serif; font-optical-sizing: none; font-variation-settings: 'opsz' 18;
 }
-.pp-layout-header {
-  width: min(79%, 1517px); min-height: min(21.5625vw, 414px);
-  margin: 0 auto min(5.208333vw, 100px); text-align: center;
-}
+.pp-layout-heading-runway { padding-block: clamp(68px, 12svh, 120px) clamp(36px, 7svh, 76px); }
+.pp-layout-header { row-gap: 0; text-align: center; }
+.pp-layout-copy { width: min(94%, 1517px); }
 .pp-layout-badge {
   display: inline-block; padding: .48em .92em; border-radius: .54em;
   background: #1f52c4; color: #fff; font-size: min(1.46vw, 28px); font-weight: 600; line-height: 1.15;
 }
 .pp-layout-header h2 {
-  margin: min(1.38vw, 26px) 0 0; font-weight: 600; font-size: min(4.82vw, 92px);
+  margin: var(--section-heading-gap) 0 0; font-weight: 600; font-size: min(4.82vw, 92px);
   line-height: 1.055; letter-spacing: -.024em; text-wrap: balance; font-variation-settings: 'opsz' 18, 'wdth' 112.5;
 }
 .pp-layout-header p {
-  margin: min(3.07vw, 59px) auto 0; max-width: 33em; color: #656970;
-  font-size: min(1.68vw, 32px); font-weight: 550; line-height: 1.24; text-wrap: balance;
+  margin: clamp(13px, 2.4svh, 27px) auto 0; max-width: 39em; color: #656970;
+  font-size: clamp(15px, 1.4vw, 24px); font-weight: 500; line-height: 1.3; text-wrap: balance;
 }
-.pp-layout-grid { position: relative; width: min(85.677083%, 1645px); aspect-ratio: 1645 / 1354; margin-inline: auto; gap: min(1.0416667vw, 20px); }
+.pp-layout-grid { position: relative; width: min(78.8%, 1513px); aspect-ratio: 1645 / 1354; margin-inline: auto; gap: min(.96vw, 18px); }
+@media (prefers-reduced-motion: no-preference) {
+  .pp-layout-heading-runway[data-mobius-heading-motion] {
+    --heading-large: min(8.6vw, 21svh, 8.5rem);
+    --heading-small: var(--section-label-size);
+    --heading-half-width: calc(var(--heading-small) * 5.13);
+    --approach-label-end: 54%;
+    --approach-label-center: calc(50% + (var(--approach-label-end) - 50%) * var(--heading-morph));
+    --approach-radius: calc(var(--heading-small) * .36 * var(--heading-morph));
+  }
+  @media (max-height: 500px) {
+    .pp-layout-heading-runway[data-mobius-heading-motion] { --approach-label-end: 48%; }
+  }
+  .pp-layout-heading-runway[data-mobius-heading-motion] .pp-layout-header::before {
+    background: linear-gradient(#e9e9e9, var(--brand-blue) min(23svh, 210px));
+    clip-path: inset(
+      calc((var(--approach-label-end) - var(--heading-half-height)) * var(--heading-morph))
+      calc((50% - var(--heading-half-width)) * var(--heading-morph))
+      calc((100% - var(--approach-label-end) - var(--heading-half-height)) * var(--heading-morph))
+      round var(--approach-radius));
+  }
+  .pp-layout-heading-runway[data-mobius-heading-motion] .mobius-portfolio-heading {
+    top: var(--approach-label-center);
+  }
+  .pp-layout-heading-runway[data-mobius-heading-motion] .pp-layout-copy {
+    position: absolute; z-index: 1; left: 50%; translate: -50% 0;
+    top: calc(var(--approach-label-center) + var(--heading-half-height));
+    opacity: clamp(0, calc((var(--heading-morph) - .74) / .26), 1);
+  }
+}
 .pp-layout-tile {
   position: absolute; left: calc(var(--x)*100%/1645); top: calc(var(--y)*100%/1354);
   width: calc(var(--w)*100%/1645); aspect-ratio: var(--w) / var(--h);
-  border-radius: min(1.5625vw, 30px); container-type: inline-size;
+  border-radius: min(1.44vw, 28px); container-type: inline-size;
 }
 .pp-layout-panel {
   width: 100%; height: 100%; position: relative; overflow: hidden; border-radius: inherit;
@@ -102,13 +130,13 @@
 .pp-demo-bars span:is(:first-child, :nth-child(4), :nth-child(7)) { background: repeating-linear-gradient(123deg, #a4bbd3 0 1px, #e1e6e9 1px 3px); }
 .pp-demo-bars i { position: absolute; top: 100%; left: 50%; translate: -50% 25%; font-size: 1.05cqi; color: #60646c; }
 @media (max-width: 650px) {
-  .pp-layout { padding: 70px 0 86px; }
-  .pp-layout-header { width: calc(100% - 32px); min-height: 0; margin-bottom: 34px; }
+  .pp-layout { padding: 0 0 86px; }
+  .pp-layout-copy { width: calc(100% - 32px); }
   .pp-layout-desktop-break { display: none; }
   .pp-layout-badge { font-size: 14px; }
   .pp-layout-header h2 { margin-top: 14px; font-size: clamp(28px, 7vw, 45px); line-height: 1.07; }
   .pp-layout-header p { margin-top: 16px; font-size: 15px; line-height: 1.37; }
-  .pp-layout-grid { width: calc(100% - 24px); aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pp-layout-grid { width: calc(100% - 32px); aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pp-layout-tile { position: relative; inset: auto; width: auto; border-radius: 14px; }
   .pp-layout-panel { box-shadow: 0 2px 12px #171b2415; }
   .pp-layout-data, .pp-layout-system, .pp-layout-character, .pp-layout-clarity { grid-column: 1 / -1; }

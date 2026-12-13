@@ -588,10 +588,9 @@ button { font: inherit; color: inherit; }
   letter-spacing: -.035em; transform: rotate(var(--quote-angle));
 }
 .founder-quote > :is(span, strong) { display: block; white-space: nowrap; text-wrap: nowrap; }
-.founder-quote span { color: #949494; }
+.founder-quote > :first-child { color: inherit; opacity: .5; }
 .founder-quote strong { font-weight: inherit; }
 .founder-quote[data-side] { background-color: #2351c4; color: white; }
-.founder-quote[data-side] span, .founder-quote-debris span { color: inherit; }
 .founder-quote-debris { animation: founder-quote-cool 520ms ease-out both; }
 @keyframes founder-quote-cool {
   from { background-color: #2351c4; color: white; }

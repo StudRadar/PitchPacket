@@ -29,26 +29,6 @@
 [data-mobius-heading-motion] .mobius-portfolio-heading { padding: 0; font-size: calc(var(--heading-large) + (var(--heading-small) - var(--heading-large)) * var(--heading-morph)); }
 [data-mobius-heading-motion] .mobius-projects-heading { top: calc(100% - (41% - var(--heading-half-height)) * var(--heading-morph) + var(--section-heading-gap)); }
 
-/* The gray tag section continues into the sky instead of cutting to a new background. */
-.startup-industries + .pp-layout {
-  --sky-ramp: clamp(112px, 22svh, 234px);
-  --approach-sky: #214fbd;
-  --sky-core: calc(var(--sky-ramp) + clamp(255px, 23vw, 402px));
-  --sky-tail: clamp(150px, 18vw, 270px);
-  padding-top: var(--sky-ramp);
-  background:
-    linear-gradient(#e9e9e9, transparent) 0 0 / 100% var(--sky-ramp) no-repeat,
-    linear-gradient(var(--approach-sky) var(--sky-core), #eaeaea calc(var(--sky-core) + var(--sky-tail))),
-    #eaeaea;
-}
-.startup-industries + .pp-layout .pp-layout-header {
-  min-height: 0;
-  margin-bottom: clamp(48px, 8vw, 136px);
-  color: #fff;
-}
-.startup-industries + .pp-layout .pp-layout-header p { color: #fff; margin-top: clamp(18px, 2.5svh, 30px); }
-.startup-industries + .pp-layout .pp-layout-badge { background: #193e9c; }
-
 /* Stage never crowds the call to action, including small Windows laptop viewports. */
 .hero.hero--halo {
   --halo-bottom-space: clamp(36px, 6svh, 68px);
@@ -70,11 +50,8 @@
 }
 
 .header[data-halo-header]:not([data-header-compact]) .menu-toggle { display: none; }
-[data-halo-header]:not([data-header-compact]) .pitch-socials { display: none; }
 [data-halo-header][data-header-compact] .pitch-social--header { display: none; }
-[data-halo-header][data-header-compact]:has(.menu-toggle[aria-expanded="true"]) .header-nav { pointer-events: auto; }
 .pitch-socials { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.header-nav .pitch-socials { margin-top: 6px; border-top: 1px solid #dfe5f1; padding: 8px 3px 1px; }
 .pitch-social {
   display: inline-flex; gap: 7px; align-items: center; justify-content: center;
   min-height: 40px; padding: 7px 10px; border: 0; border-radius: 999px;
@@ -114,7 +91,7 @@
   .pitch-footer-nav { grid-template-columns: repeat(2, 1fr); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.header-brand, .footer-brand):hover .halo-wordmark { animation: pitch-brand-wiggle .57s both; }
+  :is(.header-brand, .footer-brand):hover .halo-wordmark { animation: pitch-brand-recoil .68s both; transform-origin: 42% 72%; }
   :is(.button, .pp-price-cta, .entry-feedback-submit, .pitch-social) {
     translate: var(--button-magnet-x, 0px) var(--button-magnet-y, 0px);
     transition: translate .35s cubic-bezier(.22,.75,.3,1), background-color .2s, color .2s, transform .25s var(--surface);
@@ -122,10 +99,11 @@
   :is(.button, .pp-price-cta, .entry-feedback-submit, .pitch-social):hover { transition-duration: .15s, .2s, .2s, .25s; }
   .hero--halo .button.halo-contact { transition: translate .21s cubic-bezier(.22,.75,.3,1), color .24s; }
 }
-@keyframes pitch-brand-wiggle {
+@keyframes pitch-brand-recoil {
   0%, 100% { transform: none; }
-  24% { transform: translateX(3px) rotate(2deg) scale(1.025,.96); }
-  48% { transform: translateX(-2px) rotate(-1.65deg) scale(.99,1.04); }
-  72% { transform: translateX(1px) rotate(.65deg); }
+  13% { transform: translate(-1px,1px) rotate(-1.6deg) skewX(2deg) scale(1.015,.96); animation-timing-function:cubic-bezier(.17,.72,.26,1); }
+  35% { transform: translate(2px,-2px) rotate(2.2deg) skewX(-5deg) scale(.99,1.055); }
+  58% { transform: translate(-1px,0) rotate(-.72deg) skewX(1.9deg) scale(1.01,.985); }
+  78% { transform: translate(.4px,-.45px) rotate(.3deg) skewX(-.6deg); }
 }
 .pitch-faq-cta svg, .pitch-footer-cta svg { flex: none; }

@@ -55,3 +55,17 @@ test('polish keeps section ordering, three rocket captions, and a real heading p
   assert.match(html,/<h1 id="hero-title"[^>]+><span class="hero-heading-line">Презентации<\/span> <span class="halo-audience">/);
   assert.equal((html.match(/data-mobius-expand/g)||[]).length,9);
 });
+test('drawer keeps real destinations and icon-only contact labels',()=>{
+  const drawer=html.match(/<dialog class="pitch-drawer"[\s\S]*?<\/dialog>/)?.[0];
+  assert.ok(drawer);
+  assert.match(drawer,/class="pitch-drawer-close"/);
+  assert.equal((drawer.match(/<a href="#/g)||[]).length,5);
+  assert.doesNotMatch(drawer,/ambient-background-shapes|shape-element/);
+  const icons=[...html.matchAll(/<button[^>]+data-contact-channel="(?:Telegram|MAX)"[^>]*>([\s\S]*?)<\/button>/g)];
+  assert.equal(icons.length,5);
+  for (const [markup,contents] of icons) {
+    assert.match(markup,/aria-label="/);
+    assert.doesNotMatch(contents,/>\s*(Telegram|MAX)\s*</u);
+  }
+  assert.match(html,/class="pp-layout-header[^"]*mobius-heading-stage"|class="mobius-heading-stage[^"]*pp-layout-header"/);
+});

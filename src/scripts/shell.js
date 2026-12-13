@@ -1,50 +1,34 @@
 const header = document.querySelector('[data-header]');
 const menu = header.querySelector('.menu-toggle');
-const nav = document.getElementById('main-nav');
+const drawer = document.getElementById('main-nav');
 const hero = document.querySelector('.hero');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const hoverMenu = matchMedia('(hover: hover) and (pointer: fine)');
-let pinned = false;
-let menuTimer = 0;
-const menuOpen = () => menu.getAttribute('aria-expanded') === 'true';
-function setMenu(open) {
-  clearTimeout(menuTimer);
-  if (!open) pinned = false;
-  menu.setAttribute('aria-expanded', String(open));
+let suppressHoverUntil = 0;
+function closeMenu() {
+  suppressHoverUntil = performance.now() + 430;
+  menu.setAttribute('aria-expanded', 'false');
+  if (drawer.open) drawer.close();
 }
-function closeAfterLeave(event) {
-  if (!hoverMenu.matches || event.pointerType !== 'mouse' || pinned
-    || nav.contains(event.relatedTarget) || menu.contains(event.relatedTarget)) return;
-  clearTimeout(menuTimer);
-  menuTimer = setTimeout(() => {
-    if (!nav.contains(document.activeElement)) setMenu(false);
-  }, 190);
+function openMenu(event) {
+  if (drawer.open || !header.hasAttribute('data-header-compact')
+      || document.querySelector('dialog[open]')) return;
+  drawer.toggleAttribute('data-pointer-open', event.type === 'pointerenter' || event.detail > 0);
+  drawer.showModal();
+  menu.setAttribute('aria-expanded', 'true');
 }
 menu.addEventListener('pointerenter', event => {
-  if (hoverMenu.matches && event.pointerType === 'mouse') setMenu(true);
+  if (hoverMenu.matches && event.pointerType === 'mouse'
+      && performance.now() > suppressHoverUntil) openMenu(event);
 });
-menu.addEventListener('pointerleave', closeAfterLeave);
-nav.addEventListener('pointerenter', () => clearTimeout(menuTimer));
-nav.addEventListener('pointerleave', closeAfterLeave);
-menu.addEventListener('click', event => {
-  if (hoverMenu.matches && event.detail && menuOpen() && !pinned) {
-    pinned = true;
-    return;
-  }
-  setMenu(!menuOpen());
-  pinned = menuOpen();
-});
-document.addEventListener('click', event => {
-  if (menuOpen() && (!header.contains(event.target) || event.target.closest('nav :is(a,button)'))) setMenu(false);
-});
-document.addEventListener('focusin', event => {
-  if (menuOpen() && !nav.contains(event.target) && event.target !== menu) setMenu(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menuOpen()) {
-    setMenu(false);
-    menu.focus();
-  }
+menu.addEventListener('click', openMenu);
+drawer.addEventListener('keydown', () => drawer.removeAttribute('data-pointer-open'));
+drawer.addEventListener('cancel', event => { event.preventDefault(); closeMenu(); });
+drawer.addEventListener('click', event => {
+  if (event.target === drawer || event.target.closest('.pitch-drawer-close, .pitch-drawer-links a, [data-contact-trigger]')) closeMenu();
+}, { capture: true });
+drawer.addEventListener('close', () => {
+  if (!drawer.open) menu.setAttribute('aria-expanded', 'false');
 });
 let headerFrame = 0;
 let compact = false;
@@ -55,7 +39,7 @@ function syncHeader() {
   headerFrame = 0;
   // Do not show the burger while the initial screen is still the viewport.
   const next = scrollY >= Math.max(100, heroHeight - 80);
-  if (!next && compact) setMenu(false);
+  if (!next && compact && drawer.open) closeMenu();
   compact = next;
   header.toggleAttribute('data-header-compact', compact);
   const onSky = !compact && scrollY < skyHeight - 52;

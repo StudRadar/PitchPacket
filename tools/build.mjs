@@ -15,7 +15,7 @@ const parts = async (dir, names, extension, boundary) => (
   await Promise.all(names.map(async name => boundary(name) + (await read(dir + '/' + name + extension)).trim()))
 ).join('\n\n');
 const styles = await parts('styles',
-  ['fonts','foundation','hero-launch','entry-scenarios','portfolio','mederi','aifort','partiya','impact-layout','before-after','pricing','polish'],
+  ['fonts','foundation','hero-launch','entry-scenarios','portfolio','mederi','aifort','partiya','impact-layout','before-after','pricing','polish','drawer'],
   '.css', name => '/* ' + name + ' */\n');
 const scriptBody = await parts('scripts',
   ['case-motion','entry-heading','entry-feedback','pricing','impact-layout','before-after','hero','services','founder','portfolio-motion','scroll','shell','halo','portfolio'],
