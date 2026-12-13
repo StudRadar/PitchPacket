@@ -1,3 +1,6 @@
+@property --halo-founder-rounding {
+  syntax: '<number>'; inherits: false; initial-value: 1;
+}
 .founder-intro:has(> .hero--halo) {
   --halo-blue: var(--brand-blue);
   --launch-start-blue: var(--halo-blue);

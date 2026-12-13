@@ -511,7 +511,6 @@ function enableFounder(reduced                ) {
   const captions = [...launch.querySelectorAll('.founder-launch-copy')].map(styleWriter);
   const founderStyle = styleWriter(character);
   const openingStyle = styleWriter(opening);
-  const introStyle = styleWriter(intro);
   const heroStyle = styleWriter(hero);
   const stageStyle = styleWriter(stage);
   const launchPause = section.querySelector             ('.founder-launch-pause') ;
@@ -1046,7 +1045,9 @@ function enableFounder(reduced                ) {
     }
     const progress = reduced.matches ? 0 : Math.min(1, Math.max(0, scroll));
     const opacity = isHalo ? 1 : 1 - Math.min(1, Math.max(0, (progress - .18) / .56));
-    introStyle('--founder-progress', String(progress));
+    // The halo scene has zero extra scroll travel. Updating an inherited
+    // variable on its entire wrapper did not change any pixels.
+    if (!isHalo) stageStyle('--founder-progress', String(progress));
     const openingOpacity = isHalo ? 1 : Math.min(1, Math.max(0, (scroll - .56) / .32));
     openingStyle('--founder-opening-opacity', String(openingOpacity));
     openingStyle('visibility', openingOpacity === 0 ? 'hidden' : 'visible');
