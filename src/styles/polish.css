@@ -34,7 +34,7 @@
   --halo-bottom-space: clamp(36px, 6svh, 68px);
   --halo-min-stage: clamp(210px, 38svh, 390px);
 }
-.hero--halo .hero-heading-line { display: block; margin-inline: 0; }
+.hero--halo .hero-heading-line { display: block; margin-inline: 0; margin-block-end: -.07em; }
 .hero--halo .hero-summary {
   font-size: clamp(17px, calc(1.35vw + 2px), 28px);
   font-weight: 500;

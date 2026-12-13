@@ -49,9 +49,9 @@ body:has(.pitch-drawer[open]) { overflow: hidden; }
   color:#141518; background:transparent;
   font-size:clamp(24px,min(4.15vw,6.6svh),68px);
   font-weight:650; line-height:.99; letter-spacing:-.048em; text-transform:none;
-  transition:background-color .22s, color .22s;
+  transition:color .22s;
 }
-.pitch-drawer-links a:is(:hover,:focus-visible) { background:var(--brand-blue); color:#fff; }
+.pitch-drawer-links a:is(:hover,:focus-visible) { color:var(--brand-blue); }
 .pitch-drawer-links a:focus-visible:not(:hover) { outline:2px solid #6b95ff; outline-offset:-3px; }
 .pitch-drawer-links a:hover { outline:none; }
 
