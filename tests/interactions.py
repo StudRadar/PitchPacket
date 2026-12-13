@@ -13,7 +13,8 @@ with sync_playwright() as pw:
  for fraction in [.14,.55,.88,.36]:
   p.evaluate("""(f)=>{const s=document.querySelector('.founder-launch-runway');window.scrollTo(0,s.getBoundingClientRect().top+scrollY+s.offsetHeight*f)}""",fraction)
   p.wait_for_timeout(650)
-  state.append(p.locator('.founder-stage').evaluate("e=>e.getAttribute('style')"))
+  state.append(p.locator('.founder-rocket-flight').evaluate(
+   "e=>[getComputedStyle(e).translate,getComputedStyle(e).scale,getComputedStyle(e).filter].join('|')"))
  assert len(set(state))>=3
  assert all(x.evaluate('e=>e.complete&&e.naturalWidth===1348') for x in p.locator('.founder-rocket img').all())
  # Actual mouse hover and drag in Partiya.

@@ -488,8 +488,32 @@ function enableFounder(reduced                ) {
   const transitionsToPortfolio = intro.nextElementSibling?.classList.contains('mobius-portfolio');
   const section = stage.parentElement ;
   const rocket = stage.querySelector             ('.founder-rocket') ;
-  const rocketTrail = [...stage.querySelectorAll             ('.founder-rocket-trail span')];
-  const captions = [...stage.querySelectorAll             ('.founder-launch-copy')];
+  // Scope changing custom properties to the elements that consume them. This
+  // keeps flight updates out of the portrait, cards and unrelated sky layers.
+  function styleWriter(element) {
+    const previous = new Map();
+    return (name, value) => {
+      if (previous.get(name) === value) return;
+      previous.set(name, value);
+      element.style.setProperty(name, value);
+    };
+  }
+  const rocketStyle = styleWriter(rocket.firstElementChild);
+  const trailStyles = [...stage.querySelectorAll('.founder-rocket-trail span')].map(styleWriter);
+  const launch = stage.querySelector('.founder-launch');
+  const launchStyle = styleWriter(launch);
+  const skyStyle = styleWriter(stage.querySelector('.founder-launch-sky'));
+  const handoffStyle = styleWriter(stage.querySelector('.launch-sky-continuity'));
+  const haloStyle = styleWriter(launch.querySelector('.founder-launch-halo'));
+  const statementStyle = styleWriter(launch.querySelector('.launch-statement'));
+  const starStyle = styleWriter(launch.querySelector('.founder-launch-stars'));
+  const cloudStyles = [...launch.querySelectorAll('.founder-launch-clouds')].map(styleWriter);
+  const captions = [...launch.querySelectorAll('.founder-launch-copy')].map(styleWriter);
+  const founderStyle = styleWriter(character);
+  const openingStyle = styleWriter(opening);
+  const introStyle = styleWriter(intro);
+  const heroStyle = styleWriter(hero);
+  const stageStyle = styleWriter(stage);
   const launchPause = section.querySelector             ('.founder-launch-pause') ;
   const runway = section.querySelector             ('.founder-launch-runway') ;
   const boardingScroll = .2;
@@ -727,7 +751,6 @@ function enableFounder(reduced                ) {
 
     const boarding = phase(.20, .37);
 
-    const controls = 1 - phase(.06, .16);
     const previousQuote = 1 - phase(.01, .04);
     const { stageHeight, size, characterHeight, headY, stageWidth, bankTravel } =
       launchGeometry ??= measureLaunch();
@@ -758,49 +781,60 @@ function enableFounder(reduced                ) {
       };
     }
     const { x, y, takeoffY, flight, boost, departure, scale, thrust } = rocketPose(progress);
-    const styles = stage .style;
-    styles.setProperty('--launch-statement-opacity', String(phase(.417, .437) * (1 - phase(.565, .604))));
-    styles.setProperty('--launch-line-1', String(phase(.417, .455)));
-    styles.setProperty('--launch-line-2', String(phase(.445, .49)));
-    styles.setProperty('--launch-line-3', String(phase(.478, .524)));
-    styles.setProperty('--launch-active', String(progress > .08 ? 1 - phase(.975, 1) : 0));
-    styles.setProperty('--rocket-y', `${y}px`);
-    styles.setProperty('--rocket-x', `${x}px`);
-    styles.setProperty('--rocket-tilt', `${(phase(.43, .51) - phase(.53, .61) - phase(.63, .69) + phase(.73, .81)) * 3.5}deg`);
-    styles.setProperty('--rocket-scale', String(scale));
-    styles.setProperty('--launch-stars-y', `${flight * 94 + boost * 16 + departure * 14}svh`);
+    statementStyle('--launch-statement-opacity', String(phase(.417, .437) * (1 - phase(.565, .604))));
+    statementStyle('--launch-line-1', String(phase(.417, .455)));
+    statementStyle('--launch-line-2', String(phase(.445, .49)));
+    statementStyle('--launch-line-3', String(phase(.478, .524)));
+    launchStyle('--launch-active', String(progress > .08 ? 1 - phase(.975, 1) : 0));
+    rocketStyle('--rocket-y', `${y}px`);
+    rocketStyle('--rocket-x', `${x}px`);
+    rocketStyle('--rocket-tilt', `${(phase(.43, .51) - phase(.53, .61) - phase(.63, .69) + phase(.73, .81)) * 3.5}deg`);
+    rocketStyle('--rocket-scale', String(scale));
+    starStyle('--launch-stars-y', `${flight * 94 + boost * 16 + departure * 14}svh`);
     const cloudTravel = phase(.365, 1);
-    styles.setProperty('--launch-cloud-y', `${cloudTravel * 112 + boost * 11}svh`);
-    styles.setProperty('--launch-cloud-drift', `${Math.sin(cloudTravel * Math.PI) * 4}vw`);
     const skyHandoff = isHalo && transitionsToPortfolio ? phase(.926, .971) : 0;
-    styles.setProperty('--launch-sky-handoff', String(skyHandoff));
+    handoffStyle('--launch-sky-handoff', String(skyHandoff));
     const cloudOpacity = phase(.378, .46) * (1 - phase(.94, 1)) * (1 - skyHandoff);
-    styles.setProperty('--launch-cloud-opacity', String(cloudOpacity));
-    styles.setProperty('--launch-cloud-motion', cloudOpacity > 0 ? 'running' : 'paused');
+    for (const cloudStyle of cloudStyles) {
+      cloudStyle('--launch-cloud-opacity', String(cloudOpacity));
+      cloudStyle('--launch-cloud-motion', cloudOpacity > 0 ? 'running' : 'paused');
+      if (cloudOpacity > 0) {
+        cloudStyle('--launch-cloud-y', `${cloudTravel * 112 + boost * 11}svh`);
+        cloudStyle('--launch-cloud-drift', `${Math.sin(cloudTravel * Math.PI) * 4}vw`);
+      }
+    }
     const skyEntry = phase(.31, .38);
-    styles.setProperty('--launch-sky-opacity', String(transitionsToPortfolio ? skyEntry : skyEntry * (1 - phase(.955, 1))));
+    skyStyle('--launch-sky-opacity', String(transitionsToPortfolio ? skyEntry : skyEntry * (1 - phase(.955, 1))));
     const skyDepth = isHalo ? phase(.31, .405) : .83 * phase(.31, .413) + .17 * phase(.39, 1);
-    styles.setProperty('--launch-sky-depth', `${skyDepth * 100}%`);
-    styles.setProperty('--launch-sky-purple', `${phase(.49, .65) * 100}%`);
-    styles.setProperty('--launch-sky-green', `${(isHalo ? phase(.655, .735) : phase(.67, .84)) * 100}%`);
-    styles.setProperty('--launch-sky-return', `${(haloCaptionStarts ? phase(.785, .812) : isHalo ? phase(.805, .853) : phase(.775, .855)) * 100}%`);
-    styles.setProperty('--launch-halo', String(phase(.365, .413) * (1 - phase(.43, .56))));
-    styles.setProperty('--launch-halo-size', String(.74 + phase(.365, .56) * .54));
+    skyStyle('--launch-sky-depth', `${skyDepth * 100}%`);
+    skyStyle('--launch-sky-purple', `${phase(.49, .65) * 100}%`);
+    skyStyle('--launch-sky-green', `${(isHalo ? phase(.655, .735) : phase(.67, .84)) * 100}%`);
+    skyStyle('--launch-sky-return', `${(haloCaptionStarts ? phase(.785, .812) : isHalo ? phase(.805, .853) : phase(.775, .855)) * 100}%`);
+    haloStyle('--launch-halo', String(phase(.365, .413) * (1 - phase(.43, .56))));
+    haloStyle('--launch-halo-size', String(.74 + phase(.365, .56) * .54));
     const starsOpacity = phase(.39, .48) * (1 - skyHandoff);
-    styles.setProperty('--launch-stars-opacity', String(starsOpacity));
-    styles.setProperty('--launch-star-motion', starsOpacity > 0 && progress < 1 ? 'running' : 'paused');
-    styles.setProperty('--rocket-glow', String(thrust));
-    styles.setProperty('--rocket-exhaust-length', String(.65 + thrust * .79));
+    starStyle('--launch-stars-opacity', String(starsOpacity));
+    const starMotion = starsOpacity > 0 && progress < 1 ? 'running' : 'paused';
+    starStyle('--launch-star-motion', starMotion);
+    rocketStyle('--launch-star-motion', starMotion);
+    rocketStyle('--rocket-glow', String(thrust));
+    rocketStyle('--rocket-exhaust-length', String(.65 + thrust * .79));
     const plumeVisible = phase(.401, .455);
-    rocketTrail.forEach((puff, index) => {
-      const age = (index + 1) / (rocketTrail.length + 2);
+    trailStyles.forEach((puffStyle, index) => {
+      if (!plumeVisible) {
+        puffStyle('opacity', '0');
+        return;
+      }
+      const age = (index + 1) / (trailStyles.length + 2);
       const earlier = rocketPose(progress - age * .095);
+      const puffOpacity = plumeVisible * earlier.thrust * (1 - age) ** 1.25 * .62;
+      puffStyle('opacity', String(puffOpacity));
+      if (!puffOpacity) return;
       const puffX = earlier.x + Math.sin(index * 2.4) * age * size * .085;
       const puffY = stageHeight / 2 + earlier.y + earlier.scale * size * .34 + age * stageHeight * .23;
-      puff.style.setProperty('--trail-x', `${puffX}px`);
-      puff.style.setProperty('--trail-y', `${puffY}px`);
-      puff.style.setProperty('--trail-width', `${size * (.08 + age * .31)}px`);
-      puff.style.opacity = String(plumeVisible * earlier.thrust * (1 - age) ** 1.25 * .62);
+      puffStyle('--trail-x', `${puffX}px`);
+      puffStyle('--trail-y', `${puffY}px`);
+      puffStyle('--trail-width', `${size * (.08 + age * .31)}px`);
     });
     const founderScale = 1 - boarding * .62;
     const founderY = Math.max(0, takeoffY - arrivalY) * boarding * .36;
@@ -812,14 +846,13 @@ function enableFounder(reduced                ) {
     // Use the hull for the handoff on smaller layouts, but finish it before the first launch line settles.
     const founderHidden = Math.max(ease(hullCover, -coverMargin * .6, coverMargin), phase(.438, .447));
     const cockpit = Math.max(ease(hullCover, coverMargin, coverMargin * 3), phase(.447, .453));
-    styles.setProperty('--rocket-pilot', String(cockpit));
-    styles.setProperty('--launch-founder-scale', String(founderScale));
-    styles.setProperty('--launch-founder-y', `${founderY}px`);
-    styles.setProperty('--launch-founder-opacity', String(1 - founderHidden));
-    styles.setProperty('--launch-controls-opacity', String(controls));
-    styles.setProperty('--launch-prior-quote', String(previousQuote));
+    rocketStyle('--rocket-pilot', String(cockpit));
+    founderStyle('--launch-founder-scale', String(founderScale));
+    founderStyle('--launch-founder-y', `${founderY}px`);
+    founderStyle('--launch-founder-opacity', String(1 - founderHidden));
+    openingStyle('--launch-prior-quote', String(previousQuote));
     let captionFocus = 0;
-    captions.forEach((element, index) => {
+    captions.forEach((captionStyle, index) => {
       const start = haloCaptionStarts?.[index] ?? firstCaption + captionInterval * index;
       const nextStart = haloCaptionStarts ? haloCaptionStarts[index + 1] ?? .99 : start + captionInterval;
       const exit = Math.min(nextStart, haloCaptionStarts ? .99 : .985);
@@ -828,20 +861,22 @@ function enableFounder(reduced                ) {
       const passed = phase(exit - .045 * slot, exit - .012 * slot);
       const focus = phase(start + .024 * slot, start + .044 * slot) * (1 - phase(exit - .040 * slot, exit - .012 * slot));
       captionFocus = Math.max(captionFocus, focus);
-      element.style.setProperty('--caption-reveal', String(entered));
-      element.style.setProperty('--caption-title', String(phase(start + .006 * slot, start + .032 * slot)));
-      element.style.setProperty('--caption-detail', String(phase(start + .030 * slot, start + .065 * slot)));
-      element.style.setProperty('--caption-passed', String(passed));
+      captionStyle('--caption-reveal', String(entered));
+      captionStyle('--caption-title', String(phase(start + .006 * slot, start + .032 * slot)));
+      captionStyle('--caption-detail', String(phase(start + .030 * slot, start + .065 * slot)));
+      captionStyle('--caption-passed', String(passed));
     });
-    styles.setProperty('--launch-focus-dim', String(1 - captionFocus * .28));
+    rocketStyle('--launch-focus-dim', String(1 - captionFocus * .28));
     const rocketBlur = captionFocus * 15;
-    styles.setProperty('--launch-rocket-blur', rocketBlur > .05 ? 'blur(' + rocketBlur.toFixed(2) + 'px)' : 'none');
+    rocketStyle('--launch-rocket-blur', rocketBlur > .05 ? 'blur(' + rocketBlur.toFixed(2) + 'px)' : 'none');
 
     if (progress >= .04) pile.setActiveQuote();
     else if (quoteWasHidden && reactionIndex > 0) pile.setActiveQuote(quote, false);
     const locked = progress >= launchLock;
-    if (locked && !character.inert) hideHammer();
-    character.inert = locked;
+    if (locked !== character.inert) {
+      if (locked) hideHammer();
+      character.inert = locked;
+    }
     if (suctionCommitted) return;
     if (progress >= suctionEnd) {
       // Also handles scroll jumps that skip the whole suction interval.
@@ -929,6 +964,7 @@ function enableFounder(reduced                ) {
     const distance = Math.max(1, section.offsetTop + parseFloat(getComputedStyle(section).paddingTop));
     return {
       distance,
+      anchorY: intro.getBoundingClientRect().top + scrollY,
       launchStart: distance + launchPause.offsetHeight,
       runwayLength: Math.max(1, runway.offsetHeight),
     };
@@ -940,7 +976,30 @@ function enableFounder(reduced                ) {
     scheduleIntro();
   }
 
-  const rocketArt = [...stage.querySelectorAll('img[data-launch-src]')];
+  const [emptyRocket, pilotRocket] = rocket.querySelectorAll('img[data-launch-src]');
+  let emptyDecoded = false;
+  function warmRocketArt(travel, launchStart, runwayLength) {
+    const viewport = window.innerHeight;
+    const reducedMotion = reduced.matches;
+    const lead = viewport * (reducedMotion ? .55 : 1.15);
+    if (travel + lead < launchStart || travel >= launchStart + runwayLength + viewport) return;
+    if (!emptyRocket.hasAttribute('src')) {
+      emptyRocket.src = emptyRocket.dataset.launchSrc;
+      // Give the first visible texture the connection first. Both versions use
+      // the same full-resolution pixels, including transparent edges.
+      emptyRocket.decode().catch(() => {}).then(() => {
+        emptyDecoded = true;
+        scheduleIntro();
+      });
+    }
+    // A scroll jump may land straight in a later phase, or in the static
+    // reduced-motion scene; request both immediately in those cases.
+    if (!pilotRocket.hasAttribute('src') &&
+        (emptyDecoded || reducedMotion && travel >= launchStart || travel >= launchStart + viewport * .2)) {
+      pilotRocket.src = pilotRocket.dataset.launchSrc;
+      pilotRocket.decode().catch(() => {});
+    }
+  }
   const impactArt = [...stage.querySelectorAll('img[data-impact-src]')];
   function warmArt(images, key) {
     for (const image of images) {
@@ -950,18 +1009,14 @@ function enableFounder(reduced                ) {
 
   function updateIntro() {
     frame = 0;
-    const { distance, launchStart, runwayLength } = introGeometry ??= measureIntro();
-    const travel = -intro.getBoundingClientRect().top;
+    const { distance, anchorY, launchStart, runwayLength } = introGeometry ??= measureIntro();
+    const travel = scrollY - anchorY;
     if (isHalo) {
       const rounding = reduced.matches ? 0 : Math.max(0, Math.min(1, (distance - travel) / 86));
-      stage .style.setProperty('--halo-founder-rounding', String(rounding));
+      stageStyle('--halo-founder-rounding', String(rounding));
     }
     const scroll = travel / distance;
-    // The accessible layout keeps the rocket static on its own screen. Do not
-    // fetch both source images during the first-screen waterfall in this mode.
-    const launchPrefetch = window.innerHeight * (reduced.matches ? .55 : 1.15);
-    if (travel + launchPrefetch >= launchStart &&
-        travel < launchStart + runwayLength + window.innerHeight) warmArt(rocketArt, 'launchSrc');
+    warmRocketArt(travel, launchStart, runwayLength);
     if (travel + window.innerHeight * .8 >= distance &&
         travel < launchStart) warmArt(impactArt, 'impactSrc');
     const launchScroll = Math.min(1, Math.max(0, (travel - launchStart) / runwayLength));
@@ -981,10 +1036,10 @@ function enableFounder(reduced                ) {
     }
     const progress = reduced.matches ? 0 : Math.min(1, Math.max(0, scroll));
     const opacity = isHalo ? 1 : 1 - Math.min(1, Math.max(0, (progress - .18) / .56));
-    intro.style.setProperty('--founder-progress', String(progress));
+    introStyle('--founder-progress', String(progress));
     const openingOpacity = isHalo ? 1 : Math.min(1, Math.max(0, (scroll - .56) / .32));
-    opening.style.setProperty('--founder-opening-opacity', String(openingOpacity));
-    opening.style.visibility = openingOpacity === 0 ? 'hidden' : 'visible';
+    openingStyle('--founder-opening-opacity', String(openingOpacity));
+    openingStyle('visibility', openingOpacity === 0 ? 'hidden' : 'visible');
     const founderVisible = travel + window.innerHeight > distance;
     if (reactionIndex > 0 && travel < previousTravel && (isHalo ? !founderVisible : scroll <= .18)) resetFounder();
     previousTravel = travel;
@@ -995,7 +1050,7 @@ function enableFounder(reduced                ) {
       else if (!hammer.hidden) hideHammer();
     } else if (!hammer.hidden) hideHammer();
     scheduleGaze();
-    hero.style.setProperty('--founder-intro-opacity', String(opacity));
+    heroStyle('--founder-intro-opacity', String(opacity));
     const heroCovered = isHalo && !reduced.matches && travel >= distance;
     hero.classList.toggle('is-intro-hidden', heroCovered || opacity === 0);
   }
