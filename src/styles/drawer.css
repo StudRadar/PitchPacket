@@ -1,7 +1,7 @@
 /* Side navigation: three sliding surfaces, no decorative hover graphics. */
 .pitch-drawer {
-  --drawer-width: min(clamp(324px, 34vw, 580px), calc(100vw - 24px));
-  --drawer-height: min(610px, calc(100% - 2 * var(--drawer-edge)));
+  --drawer-width: min(clamp(306px, 32vw, 548px), calc(100vw - 24px));
+  --drawer-height: min(572px, calc(100% - 2 * var(--drawer-edge)));
   --drawer-edge: clamp(9px, 1.3vw, 24px);
   --drawer-pad: clamp(18px, 2.5vw, 46px);
   --drawer-ease: cubic-bezier(.22,.68,.24,1);
@@ -78,7 +78,7 @@ body:has(.pitch-drawer[open]) { overflow: hidden; }
 #pricing-title { white-space: nowrap; text-wrap: nowrap; }
 @media (max-width: 460px) {
   #pricing-title { font-size:clamp(24px, 7.3vw, 34px); }
-  .pitch-drawer { --drawer-width:calc(100vw - 44px); --drawer-height:min(450px, calc(100% - 2 * var(--drawer-edge))); }
+  .pitch-drawer { --drawer-width:calc(100vw - 50px); --drawer-height:min(426px, calc(100% - 2 * var(--drawer-edge))); }
   .pitch-drawer-links a { font-size:clamp(24px,7.5vw,34px); }
 }
 @media (max-height: 490px) {
