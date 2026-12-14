@@ -39,10 +39,12 @@ test('pricing appears on homepage with three offers and no placeholder prices',(
   const section=html.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section);
   assert.equal((html.match(/id="pricing"/g)||[]).length,1);
-  assert.equal((section.match(/data-contact-stage=/g)||[]).length,3);
-  assert.match(section,/Редизайн/);
-  assert.match(section,/Дизайн \+ логика/);
-  assert.match(section,/С нуля до выступления/);
+  assert.equal((section.match(/data-contact-stage=/g)||[]).length,6);
+  assert.match(section,/Только дизайн/);
+  assert.match(section,/Дизайн \+ структура/);
+  assert.match(section,/Под ключ с нуля/);
+  assert.deepEqual([...section.matchAll(/<small>От<\/small> (\d+) 000/g)].map(m=>m[1]),['10','25','70','10','25','50']);
+  assert.equal((section.match(/<li>/g)||[]).length,24);
   assert.doesNotMatch(section,/\[\[/);
 });
 
